@@ -24,7 +24,12 @@ function appThatThrows(error: Error) {
 describe('errorHandler', () => {
   it.each([
     [new ValidationError('Invalid input'), 400, 'VALIDATION_ERROR', 'Invalid input'],
-    [new UnauthorizedError('Authentication required'), 401, 'UNAUTHORIZED', 'Authentication required'],
+    [
+      new UnauthorizedError('Authentication required'),
+      401,
+      'UNAUTHORIZED',
+      'Authentication required',
+    ],
     [new ForbiddenError('Access denied'), 403, 'FORBIDDEN', 'Access denied'],
     [new NotFoundError('Event not found'), 404, 'NOT_FOUND', 'Event not found'],
     [new ConflictError('Event code already exists'), 409, 'CONFLICT', 'Event code already exists'],
@@ -36,7 +41,9 @@ describe('errorHandler', () => {
   });
 
   it('does not expose unexpected error details', async () => {
-    const response = await request(appThatThrows(new Error('database credential leaked'))).get('/error');
+    const response = await request(appThatThrows(new Error('database credential leaked'))).get(
+      '/error',
+    );
 
     expect(response.status).toBe(500);
     expect(response.body).toEqual({
