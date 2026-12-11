@@ -1,8 +1,11 @@
 services:
   mongo:
-    image: mongo:8.0
+    build:
+      context: .
+      dockerfile: backend/docker/mongo.Dockerfile
+    image: event-ticket-booking-mongo:dev
     container_name: event-ticket-booking-mongo
-    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--keyFile", "/etc/mongo-keyfile"]
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: development-password
@@ -10,7 +13,6 @@ services:
       - "27017:27017"
     volumes:
       - mongo-data:/data/db
-      - ./backend/docker/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
     healthcheck:
       test:
         [
@@ -21,6 +23,22 @@ services:
       timeout: 5s
       retries: 20
       start_period: 10s
+
+  mongo-init:
+    image: mongo:8.0
+    depends_on:
+      mongo:
+        condition: service_healthy
+    entrypoint:
+      [
+        "mongosh",
+        "mongodb://root:development-password@mongo:27017/admin?authSource=admin",
+        "--file",
+        "/scripts/mongo-init.js",
+      ]
+    restart: "no"
+    volumes:
+      - ./backend/docker/mongo-init.js:/scripts/mongo-init.js:ro
 
 volumes:
   mongo-data:
