@@ -12,8 +12,8 @@ This checklist is the implementation definition of done. It is a faithful, testa
 ### Platform and persistence
 
 - [ ] Build a robust RESTful backend API.
-- [ ] Use one approved backend technology: Node.js/TypeScript with Express or NestJS, Python with Django or FastAPI, or Ruby with Rails.
-- [ ] Connect the application to a persistent database; an in-memory database alone is insufficient.
+- [x] Use one approved backend technology: Node.js/TypeScript with Express or NestJS, Python with Django or FastAPI, or Ruby with Rails.
+- [x] Connect the application to a persistent database; an in-memory database alone is insufficient.
 
 ### Authentication and authorization
 
@@ -98,12 +98,12 @@ This checklist is the implementation definition of done. It is a faithful, testa
 - [ ] Keep code clean, readable, and maintainable.
 - [ ] Apply SOLID principles and other sound software-design practices.
 - [ ] Use meaningful comments and clear naming conventions.
-- [ ] Use Git for version control.
+- [x] Use Git for version control.
 - [ ] Commit frequently with clear, descriptive messages that narrate the development journey.
 
 ## AI use and repository provenance
 
-- [ ] Add an AI co-author trailer to every commit for which an AI tool was used.
+- [x] Add an AI co-author trailer to every commit for which an AI tool was used.
 - [ ] Include a detailed `My AI Usage` section in `README.md`.
 - [ ] Document every AI tool used.
 - [ ] Document how each AI tool was used.
@@ -112,8 +112,8 @@ This checklist is the implementation definition of done. It is a faithful, testa
 - [ ] Store the complete, unedited AI chat history for every assessment session in the root `prompts/` directory, in the tool's exported/saved format or as public share links.
 - [ ] If a tool cannot export/store history, store a complete copy of each conversation in `prompts/` named for that tool.
 - [ ] Redact only credentials, personal information, and local file paths from the stored history if needed.
-- [ ] Start with a fresh repository for this kata.
-- [ ] Ensure the repository's first commit is dated after receipt of this assessment.
+- [x] Start with a fresh repository for this kata.
+- [x] Ensure the repository's first commit is dated after receipt of this assessment.
 - [ ] Do not reuse or adapt a previous Incubyte assessment repository.
 - [ ] Do not submit code copied from other repositories or developers.
 
