@@ -66,29 +66,29 @@ This checklist is the implementation definition of done. It is a faithful, testa
 
 ### Technology and design
 
-- [ ] Build a modern single-page application that interacts with the backend API.
-- [ ] Use HTML5, CSS3, Tailwind, and React.
-- [ ] Make the application visually appealing, responsive, and pleasant to use.
+- [x] Build a modern single-page application that interacts with the backend API.
+- [x] Use HTML5, CSS3, Tailwind, and React.
+- [x] Make the application visually appealing, responsive, and pleasant to use.
 
 ### User features
 
-- [ ] Provide registration and login forms.
-- [ ] Show all upcoming events on a dashboard or homepage.
-- [ ] Let users search and filter events.
-- [ ] Provide a Book action for each event.
-- [ ] Let a user choose the number of tickets to book.
-- [ ] Disable booking when an event is sold out.
-- [ ] Disable booking when an event has already started.
-- [ ] Provide a My Bookings page for the logged-in user.
-- [ ] List the logged-in user's bookings on My Bookings.
-- [ ] Show a Cancel action only for bookings that can still be cancelled.
+- [x] Provide registration and login forms.
+- [x] Show all upcoming events on a dashboard or homepage.
+- [x] Let users search and filter events.
+- [x] Provide a Book action for each event.
+- [x] Let a user choose the number of tickets to book.
+- [x] Disable booking when an event is sold out.
+- [x] Disable booking when an event has already started.
+- [x] Provide a My Bookings page for the logged-in user.
+- [x] List the logged-in user's bookings on My Bookings.
+- [x] Show a Cancel action only for bookings that can still be cancelled.
 
 ### Administrator features
 
-- [ ] Provide UI/forms for administrators to add events.
-- [ ] Provide UI/forms for administrators to update events.
-- [ ] Provide UI/forms for administrators to delete events.
-- [ ] Provide UI/forms for administrators to add seats.
+- [x] Provide UI/forms for administrators to add events.
+- [x] Provide UI/forms for administrators to update events.
+- [x] Provide UI/forms for administrators to delete events.
+- [x] Provide UI/forms for administrators to add seats.
 
 ## Engineering process and quality
 

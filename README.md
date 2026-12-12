@@ -2,6 +2,18 @@
 
 An Event Ticket Booking System built as an Incubyte TDD kata. The project is being developed in small red-green-refactor increments with a separate backend and frontend.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[React + Vite] -->|JWT /api| API[Express controllers]
+  API --> Services[Business services]
+  Services --> Repositories[Repository interfaces]
+  Repositories --> Mongo[(Mongo replica set)]
+```
+
+Key decisions: Mongo runs as a single-node replica set so booking and cancellation can use transactions; money is stored as integer paise; conditional Mongo updates prevent overselling; controllers, services, and repositories remain layered and independently testable.
+
 ## Running locally
 
 1. Copy `backend/.env.example` to `backend/.env` and set a long random `JWT_SECRET` plus the six `SEED_ADMIN_*` and `SEED_USER_*` values. The backend loads this file automatically in development; it remains ignored by Git.
@@ -10,6 +22,30 @@ An Event Ticket Booking System built as an Incubyte TDD kata. The project is bei
 4. In a second terminal in `frontend`, run `npm install` then `npm run dev`.
 
 The frontend's `/api` proxy targets `http://localhost:3000`, matching the backend's default `PORT=3000`.
+
+## Environment
+
+Backend: `NODE_ENV`, `PORT`, `MONGODB_URI`, `TEST_MONGODB_URI`, `JWT_SECRET`, `SEED_ADMIN_NAME`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_USER_NAME`, `SEED_USER_EMAIL`, and `SEED_USER_PASSWORD`. Frontend: `VITE_API_BASE_URL` (defaults to `/api`).
+
+## API reference
+
+| Area | Endpoints |
+| --- | --- |
+| Auth | `POST /api/auth/register`, `POST /api/auth/login` |
+| Events | `GET /api/events`, `GET /api/events/search`, admin `POST/PUT/DELETE /api/events` and `POST /:id/add-seats` |
+| Bookings | `POST /api/events/:id/book`, `GET /api/bookings/me`, `POST /api/bookings/:id/cancel` |
+
+## Testing
+
+Run `npm test` in `backend` or `frontend`; backend coverage is `npm run test:coverage`, frontend coverage is `npm run test:coverage`, and browser checks are `npm run test:e2e` after starting both apps. The latest generated results are recorded in [docs/test-report.md](docs/test-report.md).
+
+## Screenshots
+
+Playwright captures live UI evidence in `docs/screenshots/`; screenshots are linked here once browser capture has completed.
+
+## Deployment notes
+
+Render or Railway suits the API, MongoDB Atlas supports the required transactions, and Vercel suits the frontend. Deployments need a frontend rewrite or CORS restricted to the frontend origin because local development uses Vite’s proxy.
 
 ## Assumptions
 
@@ -33,6 +69,14 @@ The frontend's `/api` proxy targets `http://localhost:3000`, matching the backen
 
 ## My AI Usage
 
-I used OpenAI Codex to help design and implement this kata. It generated the initial project tooling, tests, implementation candidates, documentation, and Git commit messages. I reviewed the generated work, verified it with the real MongoDB integration suite, and retained the red-green history in Git. AI co-author trailers identify commits generated with Codex.
+### Tools used
 
-The complete, unedited export of every AI session used for the assessment will be retained in `prompts/` (with only credentials, personal information, or local paths redacted if required by the assessment).
+TODO: Project author to complete.
+
+### How I used them
+
+TODO: Project author to complete.
+
+### Reflection
+
+TODO: Project author to complete.
