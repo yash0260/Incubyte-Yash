@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { Types } from 'mongoose';
 import request from 'supertest';
 import { z } from 'zod';
 
@@ -50,6 +51,20 @@ describe('POST /api/events/:id/book for an event that already started', () => {
       EventModel.findById(event._id).select('seatsAvailable').lean().exec(),
     ).resolves.toMatchObject({
       seatsAvailable: 2,
+    });
+  });
+
+  it('returns not found for a valid but missing event id', async () => {
+    const token = await createUserToken();
+
+    const response = await request(createApp())
+      .post(`/api/events/${new Types.ObjectId().toString()}/book`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ tickets: 1 });
+
+    expect(response.status).toBe(404);
+    expect(errorResponseSchema.parse(response.body)).toEqual({
+      error: { code: 'NOT_FOUND', message: 'Event not found.' },
     });
   });
 });
