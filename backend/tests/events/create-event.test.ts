@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
+import { z } from 'zod';
 
 import { createApp } from '../../src/app.js';
 import { EventModel } from '../../src/models/event.js';
@@ -15,6 +16,19 @@ const validEvent = {
   ticketPricePaise: 249900,
   seatsAvailable: 250,
 };
+const eventResponseSchema = z.object({
+  id: z.string(),
+  eventCode: z.string(),
+  name: z.string(),
+  venue: z.string(),
+  category: z.enum(['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE']),
+  startsAt: z.string().datetime({ offset: true }),
+  ticketPricePaise: z.number().int(),
+  seatsAvailable: z.number().int(),
+});
+const errorResponseSchema = z.object({
+  error: z.object({ code: z.string(), message: z.string() }),
+});
 
 function tokenFor(role: 'USER' | 'ADMIN'): string {
   return jwt.sign({ role }, jwtSecret, { expiresIn: '1h', subject: `${role.toLowerCase()}-id` });
@@ -27,9 +41,12 @@ describe('POST /api/events', () => {
       .set('Authorization', `Bearer ${tokenFor('ADMIN')}`)
       .send(validEvent);
 
+    const event = eventResponseSchema.parse(response.body);
+
     expect(response.status).toBe(201);
-    expect(response.body).toEqual({
-      id: expect.any(String),
+    expect(event.id).toEqual(expect.any(String));
+    expect(event).toEqual({
+      id: event.id,
       ...validEvent,
       startsAt,
     });
@@ -65,7 +82,7 @@ describe('POST /api/events', () => {
       .send(payload);
 
     expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(errorResponseSchema.parse(response.body).error.code).toBe('VALIDATION_ERROR');
   });
 
   it('translates a duplicate event code into a duplicate-code conflict', async () => {

@@ -1,0 +1,47 @@
+import type { Request, Response } from 'express';
+import { z } from 'zod';
+
+import { eventCategories, type Event } from '../domain/event.js';
+import { ValidationError } from '../errors/application-errors.js';
+import type { EventService } from '../services/event-service.js';
+
+const eventInputSchema = z.object({
+  eventCode: z.string().trim().min(1).max(50),
+  name: z.string().trim().min(1).max(200),
+  venue: z.string().trim().min(1).max(200),
+  category: z.enum(eventCategories),
+  startsAt: z
+    .string()
+    .datetime({ offset: true })
+    .transform((value) => new Date(value)),
+  ticketPricePaise: z.number().int().nonnegative(),
+  seatsAvailable: z.number().int().nonnegative(),
+});
+
+function toResponse(event: Event) {
+  return {
+    id: event.id,
+    eventCode: event.eventCode,
+    name: event.name,
+    venue: event.venue,
+    category: event.category,
+    startsAt: event.startsAt.toISOString(),
+    ticketPricePaise: event.ticketPricePaise,
+    seatsAvailable: event.seatsAvailable,
+  };
+}
+
+export class EventController {
+  public constructor(private readonly eventService: EventService) {}
+
+  public create = async (request: Request, response: Response): Promise<void> => {
+    const parsedBody = eventInputSchema.safeParse(request.body);
+
+    if (!parsedBody.success) {
+      throw new ValidationError('Invalid event data.');
+    }
+
+    const event = await this.eventService.create(parsedBody.data);
+    response.status(201).json(toResponse(event));
+  };
+}

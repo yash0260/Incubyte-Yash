@@ -1,0 +1,12 @@
+import { Router } from 'express';
+
+import type { EventController } from '../controllers/event-controller.js';
+import { authenticate, requireAdmin } from '../middleware/authentication.js';
+
+export function createEventRouter(eventController: EventController): Router {
+  const router = Router();
+
+  router.post('/', authenticate, requireAdmin, eventController.create);
+
+  return router;
+}

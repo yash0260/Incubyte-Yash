@@ -1,5 +1,10 @@
 export type ErrorCode =
-  'CONFLICT' | 'FORBIDDEN' | 'NOT_FOUND' | 'UNAUTHORIZED' | 'VALIDATION_ERROR';
+  | 'CONFLICT'
+  | 'DUPLICATE_EVENT_CODE'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'UNAUTHORIZED'
+  | 'VALIDATION_ERROR';
 
 export class ApplicationError extends Error {
   public constructor(
@@ -39,5 +44,11 @@ export class NotFoundError extends ApplicationError {
 export class ConflictError extends ApplicationError {
   public constructor(message: string) {
     super(message, 409, 'CONFLICT');
+  }
+}
+
+export class DuplicateEventCodeError extends ApplicationError {
+  public constructor() {
+    super('An event with this event code already exists.', 409, 'DUPLICATE_EVENT_CODE');
   }
 }
