@@ -1,11 +1,20 @@
 import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Input, Modal, Toast } from "../../components/ui";
 import { ApiError, apiRequest } from "../../lib/api";
 import type { Category } from "../events/types";
+import type { Event } from "../events/types";
+import { EditEventForm } from "./edit-event-form";
 const categories: Category[] = ["CONCERT", "CONFERENCE", "SPORTS", "THEATRE"];
 export function AdminEventsPage(): React.ReactElement {
   const [message, setMessage] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Event | null>(null);
+  const queryClient = useQueryClient();
+  const { data: events = [], isLoading } = useQuery({
+    queryKey: ["admin-events"],
+    queryFn: () => apiRequest<Event[]>("/events/search"),
+  });
   const submit = async (form: HTMLFormElement) => {
     const data = new FormData(form);
     const payload = {
@@ -56,6 +65,17 @@ export function AdminEventsPage(): React.ReactElement {
         caught instanceof ApiError ? caught.message : "Unable to add seats.",
       );
     }
+  };
+  const saveEdit = async (event: Event) => {
+    const { id, ...payload } = event;
+    await apiRequest(`/events/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+    setEditing(null);
+    setMessage("Event updated.");
+    await queryClient.invalidateQueries({ queryKey: ["admin-events"] });
+    await queryClient.invalidateQueries({ queryKey: ["events"] });
   };
   return (
     <main className="mx-auto max-w-3xl p-4 sm:p-6">
@@ -141,6 +161,35 @@ export function AdminEventsPage(): React.ReactElement {
           </Button>
         </form>
       </section>
+      <section className="mt-10">
+        <h2 className="text-xl font-bold">All events</h2>
+        {isLoading ? (
+          <p className="animate-pulse">Loading events…</p>
+        ) : (
+          <div className="mt-3 space-y-2">
+            {events.map((event) => (
+              <div
+                key={event.id}
+                className="flex items-center justify-between rounded-xl bg-white p-3"
+              >
+                <span>
+                  {event.name} · {event.eventCode}
+                </span>
+                <Button onClick={() => setEditing(event)}>Edit</Button>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+      {editing && (
+        <Modal>
+          <h2 className="mb-4 text-xl font-bold">Edit {editing.name}</h2>
+          <EditEventForm event={editing} onSave={saveEdit} />
+          <button className="mt-3" onClick={() => setEditing(null)}>
+            Cancel
+          </button>
+        </Modal>
+      )}
       {confirm && (
         <Modal>
           <h2 className="text-xl font-bold">Delete event?</h2>

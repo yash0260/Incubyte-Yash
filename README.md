@@ -29,6 +29,7 @@ The frontend's `/api` proxy targets `http://localhost:3000`, matching the backen
 - Booking history includes both confirmed and cancelled bookings, newest first, together with current event details.
 - Cancellation returns `409 BOOKING_ALREADY_CANCELLED` for an already cancelled booking. The status transition and seat restoration share one MongoDB transaction, so concurrent cancellation attempts restore seats exactly once.
 - `npm run seed` requires all six `SEED_ADMIN_*` and `SEED_USER_*` values in the environment. It is deliberately rerunnable: it upserts two users and twelve events by email and event code.
+- `GET /api/events` intentionally returns upcoming events only. The administrator list uses the existing authenticated search endpoint without filters, which may include historical events, so the backend contract remains unchanged.
 
 ## My AI Usage
 
