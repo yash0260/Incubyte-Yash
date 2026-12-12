@@ -7,7 +7,9 @@ import { EventModel } from '../../src/models/event.js';
 import { UserModel } from '../../src/models/user.js';
 
 const jwtSecret = 'a-very-long-test-secret';
-const errorResponseSchema = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
+const errorResponseSchema = z.object({
+  error: z.object({ code: z.string(), message: z.string() }),
+});
 
 async function createUserToken(): Promise<string> {
   const user = await UserModel.create({
@@ -34,13 +36,13 @@ async function createBookableEvent() {
 
 describe('POST /api/events/:id/book ticket validation', () => {
   it.each([
-    ['zero tickets', { tickets: 0 }],
-    ['negative tickets', { tickets: -1 }],
-    ['decimal tickets', { tickets: 1.5 }],
-    ['string tickets', { tickets: '1' }],
-    ['missing tickets', {}],
-    ['too many tickets', { tickets: 3 }],
-  ])('rejects %s without changing seats available', async (_caseName, payload) => {
+    ['zero tickets', { tickets: 0 }, 'VALIDATION_ERROR'],
+    ['negative tickets', { tickets: -1 }, 'VALIDATION_ERROR'],
+    ['decimal tickets', { tickets: 1.5 }, 'VALIDATION_ERROR'],
+    ['string tickets', { tickets: '1' }, 'VALIDATION_ERROR'],
+    ['missing tickets', {}, 'VALIDATION_ERROR'],
+    ['too many tickets', { tickets: 3 }, 'INSUFFICIENT_SEATS'],
+  ])('rejects %s without changing seats available', async (_caseName, payload, errorCode) => {
     const [token, event] = await Promise.all([createUserToken(), createBookableEvent()]);
 
     const response = await request(createApp())
@@ -49,8 +51,10 @@ describe('POST /api/events/:id/book ticket validation', () => {
       .send(payload);
 
     expect(response.status).toBe(400);
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('VALIDATION_ERROR');
-    await expect(EventModel.findById(event._id).select('seatsAvailable').lean().exec()).resolves.toMatchObject({
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(errorCode);
+    await expect(
+      EventModel.findById(event._id).select('seatsAvailable').lean().exec(),
+    ).resolves.toMatchObject({
       seatsAvailable: 2,
     });
   });

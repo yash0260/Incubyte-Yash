@@ -1,7 +1,10 @@
 export type ErrorCode =
   | 'CONFLICT'
   | 'DUPLICATE_EVENT_CODE'
+  | 'EVENT_ALREADY_STARTED'
+  | 'EVENT_HAS_CONFIRMED_BOOKINGS'
   | 'FORBIDDEN'
+  | 'INSUFFICIENT_SEATS'
   | 'NOT_FOUND'
   | 'UNAUTHORIZED'
   | 'VALIDATION_ERROR';
@@ -50,5 +53,27 @@ export class ConflictError extends ApplicationError {
 export class DuplicateEventCodeError extends ApplicationError {
   public constructor() {
     super('An event with this event code already exists.', 409, 'DUPLICATE_EVENT_CODE');
+  }
+}
+
+export class EventAlreadyStartedError extends ApplicationError {
+  public constructor() {
+    super('This event has already started.', 409, 'EVENT_ALREADY_STARTED');
+  }
+}
+
+export class EventHasConfirmedBookingsError extends ApplicationError {
+  public constructor() {
+    super(
+      'An event with confirmed bookings cannot be deleted.',
+      409,
+      'EVENT_HAS_CONFIRMED_BOOKINGS',
+    );
+  }
+}
+
+export class InsufficientSeatsError extends ApplicationError {
+  public constructor() {
+    super('There are not enough seats available.', 400, 'INSUFFICIENT_SEATS');
   }
 }

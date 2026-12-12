@@ -1,9 +1,17 @@
 import type { CreateEvent, Event, EventSearchCriteria } from '../domain/event.js';
-import { NotFoundError, ValidationError } from '../errors/application-errors.js';
+import {
+  EventHasConfirmedBookingsError,
+  NotFoundError,
+  ValidationError,
+} from '../errors/application-errors.js';
+import type { BookingRepository } from '../repositories/booking-repository.js';
 import type { EventRepository } from '../repositories/event-repository.js';
 
 export class EventService {
-  public constructor(private readonly eventRepository: EventRepository) {}
+  public constructor(
+    private readonly eventRepository: EventRepository,
+    private readonly bookingRepository: BookingRepository,
+  ) {}
 
   public create(input: CreateEvent): Promise<Event> {
     return this.eventRepository.create({
@@ -15,6 +23,10 @@ export class EventService {
   }
 
   public async delete(id: string): Promise<void> {
+    if (await this.bookingRepository.hasConfirmedBookings(id)) {
+      throw new EventHasConfirmedBookingsError();
+    }
+
     const wasDeleted = await this.eventRepository.deleteById(id);
 
     if (!wasDeleted) {

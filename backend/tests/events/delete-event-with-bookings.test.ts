@@ -9,7 +9,9 @@ import { EventModel } from '../../src/models/event.js';
 import { UserModel } from '../../src/models/user.js';
 
 const jwtSecret = 'a-very-long-test-secret';
-const errorResponseSchema = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
+const errorResponseSchema = z.object({
+  error: z.object({ code: z.string(), message: z.string() }),
+});
 
 describe('DELETE /api/events/:id with confirmed bookings', () => {
   it('rejects deletion with a conflict and leaves the event in place', async () => {

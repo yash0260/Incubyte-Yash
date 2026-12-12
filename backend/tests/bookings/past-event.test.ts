@@ -7,7 +7,9 @@ import { EventModel } from '../../src/models/event.js';
 import { UserModel } from '../../src/models/user.js';
 
 const jwtSecret = 'a-very-long-test-secret';
-const errorResponseSchema = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
+const errorResponseSchema = z.object({
+  error: z.object({ code: z.string(), message: z.string() }),
+});
 
 async function createUserToken(): Promise<string> {
   const user = await UserModel.create({
@@ -44,7 +46,9 @@ describe('POST /api/events/:id/book for an event that already started', () => {
     expect(errorResponseSchema.parse(response.body)).toEqual({
       error: { code: 'EVENT_ALREADY_STARTED', message: 'This event has already started.' },
     });
-    await expect(EventModel.findById(event._id).select('seatsAvailable').lean().exec()).resolves.toMatchObject({
+    await expect(
+      EventModel.findById(event._id).select('seatsAvailable').lean().exec(),
+    ).resolves.toMatchObject({
       seatsAvailable: 2,
     });
   });

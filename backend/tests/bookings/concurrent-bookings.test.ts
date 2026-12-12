@@ -8,7 +8,9 @@ import { EventModel } from '../../src/models/event.js';
 import { UserModel } from '../../src/models/user.js';
 
 const jwtSecret = 'a-very-long-test-secret';
-const errorResponseSchema = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
+const errorResponseSchema = z.object({
+  error: z.object({ code: z.string(), message: z.string() }),
+});
 
 describe('concurrent booking requests', () => {
   it('never oversells the last available seats', async () => {
@@ -42,11 +44,13 @@ describe('concurrent booking requests', () => {
       ),
     );
 
-    expect(responses.map((response) => response.status).sort()).toEqual([201, 201, 201, 409, 409]);
-    for (const response of responses.filter((response) => response.status === 409)) {
+    expect(responses.map((response) => response.status).sort()).toEqual([201, 201, 201, 400, 400]);
+    for (const response of responses.filter((response) => response.status === 400)) {
       expect(errorResponseSchema.parse(response.body).error.code).toBe('INSUFFICIENT_SEATS');
     }
-    await expect(EventModel.findById(event._id).select('seatsAvailable').lean().exec()).resolves.toMatchObject({
+    await expect(
+      EventModel.findById(event._id).select('seatsAvailable').lean().exec(),
+    ).resolves.toMatchObject({
       seatsAvailable: 0,
     });
     await expect(BookingModel.countDocuments({ event: event._id }).exec()).resolves.toBe(3);

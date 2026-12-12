@@ -38,7 +38,9 @@ describe('MongooseBookingRepository transaction rollback', () => {
       insertionFailure.mockRestore();
     }
 
-    await expect(EventModel.findById(event._id).select('seatsAvailable').lean().exec()).resolves.toMatchObject({
+    await expect(
+      EventModel.findById(event._id).select('seatsAvailable').lean().exec(),
+    ).resolves.toMatchObject({
       seatsAvailable: 2,
     });
     await expect(BookingModel.countDocuments({ event: event._id }).exec()).resolves.toBe(0);
