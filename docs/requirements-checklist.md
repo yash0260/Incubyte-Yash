@@ -24,17 +24,17 @@ This checklist is the implementation definition of done. It is a faithful, testa
 
 ### Event API
 
-- [ ] `POST /api/events` creates an event and is admin-only.
+- [x] `POST /api/events` creates an event and is admin-only.
 - [ ] `GET /api/events` lists all upcoming events.
 - [ ] `GET /api/events/search` searches events by name, venue, category, date range, or price range.
-- [ ] `PUT /api/events/:id` updates an event and is admin-only.
-- [ ] `DELETE /api/events/:id` deletes an event and is admin-only.
-- [ ] Store a unique event ID for every event.
-- [ ] Store a unique event code for every event.
-- [ ] Store an event name, venue, category, date and time, ticket price, and seats available for every event.
-- [ ] Support categories such as concert, conference, sports, and theatre.
-- [ ] Reject event creation with a duplicate event code and return a clear error.
-- [ ] Reject event updates that would duplicate another event's code and return a clear error.
+- [x] `PUT /api/events/:id` updates an event and is admin-only.
+- [x] `DELETE /api/events/:id` deletes an event and is admin-only.
+- [x] Store a unique event ID for every event.
+- [x] Store a unique event code for every event.
+- [x] Store an event name, venue, category, date and time, ticket price, and seats available for every event.
+- [x] Support categories such as concert, conference, sports, and theatre.
+- [x] Reject event creation with a duplicate event code and return a clear error.
+- [x] Reject event updates that would duplicate another event's code and return a clear error.
 
 ### Booking API
 

@@ -9,6 +9,10 @@ An Event Ticket Booking System built as an Incubyte TDD kata. The project is bei
 - Login intentionally returns the same `401` response for an unknown email and an incorrect password, so it does not reveal whether an account exists.
 - JWTs expire after one hour. The assessment requires JWT authentication but does not prescribe a lifetime.
 - Public registration creates `USER` accounts only. Administrator provisioning will be handled separately; no public route can assign itself the `ADMIN` role.
+- Event codes are trimmed but otherwise case-sensitive. MongoDB's unique index enforces the exact stored code.
+- `ticketPricePaise` and `seatsAvailable` accept only non-negative integers. A zero-price event and a sold-out event are both valid records.
+- Event creation and replacement updates accept a valid ISO 8601 timestamp, including a past timestamp; the assessment prohibits booking past events, not creating historical records.
+- `PUT /api/events/:id` is a full replacement and therefore requires every event field. Successful deletion returns `204 No Content`.
 
 ## My AI Usage
 
