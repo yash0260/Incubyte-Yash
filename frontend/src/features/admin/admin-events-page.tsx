@@ -1,0 +1,107 @@
+import { useState } from "react";
+import { Button, Input, Modal, Toast } from "../../components/ui";
+import { ApiError, apiRequest } from "../../lib/api";
+import type { Category } from "../events/types";
+const categories: Category[] = ["CONCERT", "CONFERENCE", "SPORTS", "THEATRE"];
+export function AdminEventsPage(): React.ReactElement {
+  const [message, setMessage] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<string | null>(null);
+  const submit = async (form: HTMLFormElement) => {
+    const data = new FormData(form);
+    const payload = {
+      eventCode: String(data.get("eventCode")),
+      name: String(data.get("name")),
+      venue: String(data.get("venue")),
+      category: data.get("category"),
+      startsAt: new Date(String(data.get("startsAt"))).toISOString(),
+      ticketPricePaise: Math.round(Number(data.get("price")) * 100),
+      seatsAvailable: Number(data.get("seats")),
+    };
+    try {
+      await apiRequest("/events", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      form.reset();
+      setMessage("Event created.");
+    } catch (caught) {
+      setMessage(
+        caught instanceof ApiError ? caught.message : "Unable to create event.",
+      );
+    }
+  };
+  const remove = async () => {
+    if (confirm === null) return;
+    try {
+      await apiRequest(`/events/${confirm}`, { method: "DELETE" });
+      setConfirm(null);
+    } catch (caught) {
+      setMessage(
+        caught instanceof ApiError ? caught.message : "Unable to delete event.",
+      );
+      setConfirm(null);
+    }
+  };
+  return (
+    <main className="mx-auto max-w-3xl p-4 sm:p-6">
+      <h1 className="text-4xl font-black">Manage events</h1>
+      {message && <Toast>{message}</Toast>}
+      <form
+        className="mt-6 grid gap-3 sm:grid-cols-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit(e.currentTarget);
+        }}
+      >
+        <label>
+          Event code
+          <Input name="eventCode" required />
+        </label>
+        <label>
+          Name
+          <Input name="name" required />
+        </label>
+        <label>
+          Venue
+          <Input name="venue" required />
+        </label>
+        <label>
+          Category
+          <select name="category">
+            {categories.map((category) => (
+              <option key={category}>{category}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Starts at
+          <Input name="startsAt" type="datetime-local" required />
+        </label>
+        <label>
+          Price (₹)
+          <Input name="price" type="number" min="0" step="0.01" required />
+        </label>
+        <label>
+          Seats
+          <Input name="seats" type="number" min="0" step="1" required />
+        </label>
+        <Button type="submit">Create event</Button>
+      </form>
+      <section className="mt-10">
+        <h2 className="text-xl font-bold">Event actions</h2>
+        <p className="text-sm text-ink/70">
+          Use each event&apos;s management controls to edit, add seats, or
+          delete.
+        </p>
+      </section>
+      {confirm && (
+        <Modal>
+          <h2 className="text-xl font-bold">Delete event?</h2>
+          <p>This cannot be undone.</p>
+          <Button onClick={() => void remove()}>Confirm delete</Button>
+          <button onClick={() => setConfirm(null)}>Cancel</button>
+        </Modal>
+      )}
+    </main>
+  );
+}
