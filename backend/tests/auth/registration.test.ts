@@ -1,10 +1,23 @@
 import bcrypt from 'bcrypt';
 import request from 'supertest';
+import { z } from 'zod';
 
 import { createApp } from '../../src/app.js';
 import { UserModel } from '../../src/models/user.js';
 
 const password = 'correct-horse-battery-staple';
+const authenticationResponseSchema = z.object({
+  token: z.string(),
+  user: z.object({
+    id: z.string(),
+    name: z.string(),
+    email: z.string().email(),
+    role: z.enum(['USER', 'ADMIN']),
+  }),
+});
+const errorResponseSchema = z.object({
+  error: z.object({ code: z.string(), message: z.string() }),
+});
 
 describe('POST /api/auth/register', () => {
   it('creates a lowercase USER account with a hashed password and safe response', async () => {
@@ -14,17 +27,18 @@ describe('POST /api/auth/register', () => {
       password,
     });
 
+    const authentication = authenticationResponseSchema.parse(response.body);
+
     expect(response.status).toBe(201);
-    expect(response.body).toEqual({
-      token: expect.any(String),
-      user: {
-        id: expect.any(String),
-        name: 'Ada Lovelace',
-        email: 'ada@example.com',
-        role: 'USER',
-      },
+    expect(authentication.token).toEqual(expect.any(String));
+    expect(authentication.user.id).toEqual(expect.any(String));
+    expect(authentication.user).toEqual({
+      id: authentication.user.id,
+      name: 'Ada Lovelace',
+      email: 'ada@example.com',
+      role: 'USER',
     });
-    expect(response.body.user).not.toHaveProperty('passwordHash');
+    expect(authentication.user).not.toHaveProperty('passwordHash');
 
     const storedUser = await UserModel.findOne({ email: 'ada@example.com' }).exec();
     expect(storedUser).not.toBeNull();
@@ -47,8 +61,10 @@ describe('POST /api/auth/register', () => {
   ])('rejects invalid registration data', async (payload) => {
     const response = await request(createApp()).post('/api/auth/register').send(payload);
 
+    const errorResponse = errorResponseSchema.parse(response.body);
+
     expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(errorResponse.error.code).toBe('VALIDATION_ERROR');
   });
 
   it('rejects an email that is already registered', async () => {
