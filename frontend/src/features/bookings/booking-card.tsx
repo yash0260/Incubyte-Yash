@@ -27,7 +27,7 @@ export function BookingCard({
           <Badge>{booking.status}</Badge>
           <h2 className="mt-3 text-xl font-bold">{booking.event.name}</h2>
           <p>
-            {booking.tickets} tickets · {formatRupees(booking.totalPricePaise)}
+          {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'} · {formatRupees(booking.totalPricePaise)}
           </p>
         </div>
         {canCancel && (
