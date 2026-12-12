@@ -1,5 +1,5 @@
 import express, { type Request, type Response } from 'express';
-import jwt from 'jsonwebtoken';
+import jwt, { type SignOptions } from 'jsonwebtoken';
 import request from 'supertest';
 
 import { errorHandler } from '../../src/middleware/error-handler.js';
@@ -26,7 +26,10 @@ function createProtectedApp() {
   return app;
 }
 
-function issueToken(role: 'USER' | 'ADMIN', expiresIn: number | string = '1h'): string {
+function issueToken(
+  role: 'USER' | 'ADMIN',
+  expiresIn: NonNullable<SignOptions['expiresIn']> = '1h',
+): string {
   return jwt.sign({ role }, jwtSecret, { expiresIn, subject: 'user-id' });
 }
 
@@ -40,14 +43,17 @@ describe('authentication middleware', () => {
     });
   });
 
-  it.each([issueToken('USER', -1), 'not-a-jwt'])('rejects an expired or malformed token', async (token) => {
-    const response = await request(createProtectedApp())
-      .get('/protected')
-      .set('Authorization', `Bearer ${token}`);
+  it.each([issueToken('USER', -1), 'not-a-jwt'])(
+    'rejects an expired or malformed token',
+    async (token) => {
+      const response = await request(createProtectedApp())
+        .get('/protected')
+        .set('Authorization', `Bearer ${token}`);
 
-    expect(response.status).toBe(401);
-    expect(response.body).toEqual(errorResponse);
-  });
+      expect(response.status).toBe(401);
+      expect(response.body).toEqual(errorResponse);
+    },
+  );
 
   it('allows a valid token to access a protected endpoint', async () => {
     const response = await request(createProtectedApp())
