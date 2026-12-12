@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Badge, Button, Card, Input, Toast } from "../../components/ui";
 import { ApiError, apiRequest, type AuthResponse } from "../../lib/api";
 import { useAuth } from "./auth-context";
+import { AuthShell } from "./auth-shell";
 const schema = z.object({
   name: z.string().min(1, "Enter your name."),
   email: z.string().email("Enter a valid email address."),
@@ -15,6 +16,8 @@ type Fields = z.infer<typeof schema>;
 export function RegisterPage(): React.ReactElement {
   const form = useForm<Fields>({ resolver: zodResolver(schema) });
   const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const password = form.watch("password", "");
   const { signIn } = useAuth();
   const navigate = useNavigate();
   const submit = async (values: Fields) => {
@@ -32,10 +35,13 @@ export function RegisterPage(): React.ReactElement {
     }
   };
   return (
-    <main className="mx-auto grid min-h-screen max-w-md place-items-center p-6">
+    <AuthShell>
       <Card>
         <Badge>Seatwise</Badge>
-        <h1 className="mt-4 text-3xl font-bold">Make plans happen</h1>
+        <h1 className="mt-4 text-3xl font-bold">Create your account</h1>
+        <p className="mt-2 text-ink/65">
+          Book your first event in under a minute.
+        </p>
         <form
           className="mt-6 space-y-4"
           onSubmit={form.handleSubmit(submit)}
@@ -43,7 +49,7 @@ export function RegisterPage(): React.ReactElement {
         >
           <label>
             Name
-            <Input {...form.register("name")} />
+            <Input autoFocus {...form.register("name")} />
           </label>
           <label>
             Email
@@ -51,10 +57,49 @@ export function RegisterPage(): React.ReactElement {
           </label>
           <label>
             Password
-            <Input type="password" {...form.register("password")} />
+            <div className="relative">
+              <Input
+                type={showPassword ? "text" : "password"}
+                {...form.register("password")}
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((value) => !value)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-bold text-coral"
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
           </label>
+          <div className="space-y-2" aria-live="polite">
+            <div className="h-1.5 overflow-hidden rounded-full bg-ink/10">
+              <div
+                className={`h-full rounded-full transition-all ${password.length >= 8 ? "w-full bg-emerald-500" : "w-1/3 bg-coral"}`}
+              />
+            </div>
+            <p
+              data-met={password.length >= 8}
+              className={
+                password.length >= 8
+                  ? "text-sm font-semibold text-emerald-700"
+                  : "text-sm text-ink/55"
+              }
+            >
+              {password.length >= 8 ? "✓ " : ""}At least 8 characters
+            </p>
+          </div>
           {error && <Toast>{error}</Toast>}
-          <Button type="submit">Create account</Button>
+          <Button
+            className="min-h-12 w-full"
+            type="submit"
+            disabled={form.formState.isSubmitting}
+          >
+            {form.formState.isSubmitting
+              ? "Creating account…"
+              : "Create account"}
+          </Button>
         </form>
         <p className="mt-4 text-sm">
           Already registered?{" "}
@@ -63,6 +108,6 @@ export function RegisterPage(): React.ReactElement {
           </Link>
         </p>
       </Card>
-    </main>
+    </AuthShell>
   );
 }
