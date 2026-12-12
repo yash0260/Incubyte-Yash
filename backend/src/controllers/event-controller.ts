@@ -61,6 +61,11 @@ export class EventController {
     response.status(204).send();
   };
 
+  public listUpcoming = async (_request: Request, response: Response): Promise<void> => {
+    const events = await this.eventService.listUpcoming();
+    response.status(200).json(events.map((event) => toResponse(event)));
+  };
+
   public update = async (request: Request, response: Response): Promise<void> => {
     const id = getEventId(request);
 

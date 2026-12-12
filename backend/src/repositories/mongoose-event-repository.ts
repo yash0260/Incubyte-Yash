@@ -46,6 +46,14 @@ export class MongooseEventRepository implements EventRepository {
     return deletedEvent !== null;
   }
 
+  public async findUpcoming(now: Date): Promise<Event[]> {
+    const events = await this.eventModel
+      .find({ startsAt: { $gt: now } })
+      .sort({ startsAt: 1 })
+      .exec();
+    return events.map((event) => toEvent(event));
+  }
+
   public async update(id: string, event: CreateEvent): Promise<Event | null> {
     try {
       const updatedEvent = await this.eventModel

@@ -22,6 +22,10 @@ export class EventService {
     }
   }
 
+  public listUpcoming(): Promise<Event[]> {
+    return this.eventRepository.findUpcoming(new Date());
+  }
+
   public async update(id: string, input: CreateEvent): Promise<Event> {
     const event = await this.eventRepository.update(id, {
       ...input,
