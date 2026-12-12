@@ -38,9 +38,9 @@ This checklist is the implementation definition of done. It is a faithful, testa
 
 ### Booking API
 
-- [ ] `POST /api/events/:id/book` books tickets for an event.
+- [x] `POST /api/events/:id/book` books tickets for an event.
 - [ ] Accept the ticket quantity in the booking request body (for example, `{ "tickets": 2 }`).
-- [ ] Decrease seats available by the successfully booked quantity.
+- [x] Decrease seats available by the successfully booked quantity.
 - [ ] `POST /api/events/:id/add-seats` adds seats to an event and is admin-only.
 - [ ] Accept the seat quantity in the add-seats request body (for example, `{ "seats": 50 }`).
 - [ ] `GET /api/bookings/me` returns the logged-in user's bookings.
@@ -48,14 +48,14 @@ This checklist is the implementation definition of done. It is a faithful, testa
 
 ### Booking business rules
 
-- [ ] Accept only whole-number ticket quantities of at least one.
-- [ ] Reject a booking quantity greater than seats available.
-- [ ] Return a clear error for every invalid ticket request.
-- [ ] Leave seats available unchanged after an invalid ticket request.
-- [ ] Reject booking an event whose date and time have passed.
-- [ ] Persist every successful booking with its user, event, ticket count, total price, booking date and time, and status.
-- [ ] Calculate total price from the ticket price at booking time multiplied by the ticket count.
-- [ ] Mark a new successful booking as `confirmed`.
+- [x] Accept only whole-number ticket quantities of at least one.
+- [x] Reject a booking quantity greater than seats available.
+- [x] Return a clear error for every invalid ticket request.
+- [x] Leave seats available unchanged after an invalid ticket request.
+- [x] Reject booking an event whose date and time have passed.
+- [x] Persist every successful booking with its user, event, ticket count, total price, booking date and time, and status.
+- [x] Calculate total price from the ticket price at booking time multiplied by the ticket count.
+- [x] Mark a new successful booking as `confirmed`.
 - [ ] Permit cancellation only by the booking's owner.
 - [ ] Permit cancellation only before the event starts.
 - [ ] Mark a cancelled booking as `cancelled`.

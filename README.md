@@ -15,6 +15,8 @@ An Event Ticket Booking System built as an Incubyte TDD kata. The project is bei
 - `PUT /api/events/:id` is a full replacement and therefore requires every event field. Successful deletion returns `204 No Content`.
 - Event browsing and search require a valid JWT, following the assessment's classification of event endpoints as protected; they do not require the `ADMIN` role.
 - Search matches escaped user input as a case-insensitive substring. Search date and price boundaries are inclusive, and search can return historical events; only `GET /api/events` is restricted to upcoming events.
+- A request for more tickets than remain returns `400 INSUFFICIENT_SEATS`; requests that are syntactically invalid also return 400. Concurrent reservations use a MongoDB transaction and a conditional seat decrement, so they cannot oversell.
+- Events with confirmed bookings cannot be deleted. The API returns `409 EVENT_HAS_CONFIRMED_BOOKINGS` and retains the event, preserving the booking history.
 
 ## My AI Usage
 
