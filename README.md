@@ -2,6 +2,15 @@
 
 An Event Ticket Booking System built as an Incubyte TDD kata. The project is being developed in small red-green-refactor increments with a separate backend and frontend.
 
+## Running locally
+
+1. Copy `backend/.env.example` to `backend/.env` and set a long random `JWT_SECRET` plus the six `SEED_ADMIN_*` and `SEED_USER_*` values. The backend loads this file automatically in development; it remains ignored by Git.
+2. Start MongoDB and its replica-set initializer from the repository root: `docker compose up -d`.
+3. In `backend`, run `npm install`, `npm run seed`, then `npm run dev`.
+4. In a second terminal in `frontend`, run `npm install` then `npm run dev`.
+
+The frontend's `/api` proxy targets `http://localhost:3000`, matching the backend's default `PORT=3000`.
+
 ## Assumptions
 
 - A password must contain at least eight characters; the assessment specifies authentication but no password-length policy.
