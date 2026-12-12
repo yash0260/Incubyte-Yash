@@ -42,6 +42,21 @@ export function AdminEventsPage(): React.ReactElement {
       setConfirm(null);
     }
   };
+  const addSeats = async (form: HTMLFormElement) => {
+    const data = new FormData(form);
+    try {
+      await apiRequest(`/events/${String(data.get("eventId"))}/add-seats`, {
+        method: "POST",
+        body: JSON.stringify({ seats: Number(data.get("seats")) }),
+      });
+      setMessage("Seats added.");
+      form.reset();
+    } catch (caught) {
+      setMessage(
+        caught instanceof ApiError ? caught.message : "Unable to add seats.",
+      );
+    }
+  };
   return (
     <main className="mx-auto max-w-3xl p-4 sm:p-6">
       <h1 className="text-4xl font-black">Manage events</h1>
@@ -90,9 +105,41 @@ export function AdminEventsPage(): React.ReactElement {
       <section className="mt-10">
         <h2 className="text-xl font-bold">Event actions</h2>
         <p className="text-sm text-ink/70">
-          Use each event&apos;s management controls to edit, add seats, or
-          delete.
+          Add seats or delete by event ID. A failed deletion shows the
+          server&apos;s booking-conflict message above.
         </p>
+        <form
+          className="mt-4 grid gap-3 sm:grid-cols-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void addSeats(e.currentTarget);
+          }}
+        >
+          <label>
+            Event ID
+            <Input name="eventId" required />
+          </label>
+          <label>
+            Seats to add
+            <Input name="seats" type="number" min="1" step="1" required />
+          </label>
+          <Button type="submit">Add seats</Button>
+        </form>
+        <form
+          className="mt-4 flex gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setConfirm(String(new FormData(e.currentTarget).get("eventId")));
+          }}
+        >
+          <label className="grow">
+            Event ID to delete
+            <Input name="eventId" required />
+          </label>
+          <Button type="submit" className="bg-red-700 hover:bg-red-800">
+            Delete event
+          </Button>
+        </form>
       </section>
       {confirm && (
         <Modal>
