@@ -4,11 +4,7 @@ import { UserModel } from '../../src/models/user.js';
 import { MongooseBookingRepository } from '../../src/repositories/mongoose-booking-repository.js';
 
 interface CancellationRepository {
-  cancelAndRestore(input: {
-    bookingId: string;
-    now: Date;
-    userId: string;
-  }): Promise<unknown>;
+  cancelAndRestore(input: { bookingId: string; now: Date; userId: string }): Promise<unknown>;
 }
 
 describe('MongooseBookingRepository cancellation transaction rollback', () => {
@@ -41,9 +37,9 @@ describe('MongooseBookingRepository cancellation transaction rollback', () => {
       EventModel,
       BookingModel,
     );
-    const incrementFailure = jest
-      .spyOn(EventModel, 'updateOne')
-      .mockRejectedValueOnce(new Error('simulated seat increment failure'));
+    const incrementFailure = jest.spyOn(EventModel, 'updateOne').mockImplementationOnce(() => {
+      throw new Error('simulated seat increment failure');
+    });
 
     try {
       await expect(

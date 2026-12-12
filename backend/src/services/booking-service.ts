@@ -1,6 +1,8 @@
 import type { Booking, BookingWithEvent } from '../domain/booking.js';
 import {
+  BookingAlreadyCancelledError,
   EventAlreadyStartedError,
+  ForbiddenError,
   InsufficientSeatsError,
   NotFoundError,
 } from '../errors/application-errors.js';
@@ -10,6 +12,12 @@ export interface BookTicketsInput {
   eventId: string;
   now: Date;
   tickets: number;
+  userId: string;
+}
+
+export interface CancelBookingInput {
+  bookingId: string;
+  now: Date;
   userId: string;
 }
 
@@ -33,5 +41,22 @@ export class BookingService {
 
   public async listForUser(userId: string): Promise<BookingWithEvent[]> {
     return this.bookingRepository.findForUser(userId);
+  }
+
+  public async cancel(input: CancelBookingInput): Promise<Booking> {
+    const result = await this.bookingRepository.cancelAndRestore(input);
+
+    switch (result.kind) {
+      case 'CANCELLED':
+        return result.booking;
+      case 'BOOKING_NOT_FOUND':
+        throw new NotFoundError('Booking not found.');
+      case 'BOOKING_FORBIDDEN':
+        throw new ForbiddenError('You can only cancel your own bookings.');
+      case 'BOOKING_ALREADY_CANCELLED':
+        throw new BookingAlreadyCancelledError();
+      case 'EVENT_ALREADY_STARTED':
+        throw new EventAlreadyStartedError();
+    }
   }
 }

@@ -58,7 +58,7 @@ async function createBookingFixture(startsAt = new Date(Date.now() + 3_600_000))
 }
 
 describe('POST /api/bookings/:id/cancel', () => {
-  it('cancels the owner\'s confirmed booking and restores its seats', async () => {
+  it("cancels the owner's confirmed booking and restores its seats", async () => {
     const { booking, event, owner } = await createBookingFixture();
 
     const response = await request(createApp())
@@ -70,10 +70,9 @@ describe('POST /api/bookings/:id/cancel', () => {
       id: booking._id.toString(),
       status: 'CANCELLED',
     });
-    await expect(BookingModel.findById(booking._id).lean().exec()).resolves.toMatchObject({
-      status: 'CANCELLED',
-      cancelledAt: expect.any(Date),
-    });
+    const cancelledBooking = await BookingModel.findById(booking._id).lean().exec();
+    expect(cancelledBooking?.status).toBe('CANCELLED');
+    expect(cancelledBooking?.cancelledAt).toBeInstanceOf(Date);
     await expect(EventModel.findById(event._id).lean().exec()).resolves.toMatchObject({
       seatsAvailable: 10,
     });

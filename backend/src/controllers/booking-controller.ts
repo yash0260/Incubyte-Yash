@@ -18,6 +18,16 @@ function getEventId(request: Request): string {
   return id;
 }
 
+function getBookingId(request: Request): string {
+  const { id } = request.params;
+
+  if (typeof id !== 'string' || !Types.ObjectId.isValid(id)) {
+    throw new NotFoundError('Booking not found.');
+  }
+
+  return id;
+}
+
 function toResponse(booking: Booking) {
   return {
     id: booking.id,
@@ -77,5 +87,18 @@ export class BookingController {
 
     const bookings = await this.bookingService.listForUser(request.authenticatedUser.id);
     response.status(200).json(bookings.map(toHistoryResponse));
+  };
+
+  public cancel = async (request: Request, response: Response): Promise<void> => {
+    if (request.authenticatedUser === undefined) {
+      throw new UnauthorizedError('Authentication token is required.');
+    }
+
+    const booking = await this.bookingService.cancel({
+      bookingId: getBookingId(request),
+      userId: request.authenticatedUser.id,
+      now: new Date(),
+    });
+    response.status(200).json(toResponse(booking));
   };
 }

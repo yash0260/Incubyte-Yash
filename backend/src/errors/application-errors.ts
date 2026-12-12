@@ -1,4 +1,5 @@
 export type ErrorCode =
+  | 'BOOKING_ALREADY_CANCELLED'
   | 'CONFLICT'
   | 'DUPLICATE_EVENT_CODE'
   | 'EVENT_ALREADY_STARTED'
@@ -59,6 +60,12 @@ export class DuplicateEventCodeError extends ApplicationError {
 export class EventAlreadyStartedError extends ApplicationError {
   public constructor() {
     super('This event has already started.', 409, 'EVENT_ALREADY_STARTED');
+  }
+}
+
+export class BookingAlreadyCancelledError extends ApplicationError {
+  public constructor() {
+    super('This booking has already been cancelled.', 409, 'BOOKING_ALREADY_CANCELLED');
   }
 }
 

@@ -3,6 +3,8 @@ import { Types } from 'mongoose';
 
 import type {
   Booking,
+  BookingCancellationInput,
+  BookingCancellationResult,
   BookingReservationInput,
   BookingReservationResult,
   BookingWithEvent,
@@ -66,6 +68,73 @@ export class MongooseBookingRepository implements BookingRepository {
       const event = eventsById.get(booking.event.toString());
       return event === undefined ? [] : [{ booking: toBooking(booking), event }];
     });
+  }
+
+  public async cancelAndRestore(
+    input: BookingCancellationInput,
+  ): Promise<BookingCancellationResult> {
+    const session = await this.eventModel.db.startSession();
+
+    try {
+      let result: BookingCancellationResult | undefined;
+
+      await session.withTransaction(async () => {
+        const booking = await this.bookingModel.findById(input.bookingId).session(session).exec();
+
+        if (booking === null) {
+          result = { kind: 'BOOKING_NOT_FOUND' };
+          return;
+        }
+
+        if (booking.user.toString() !== input.userId) {
+          result = { kind: 'BOOKING_FORBIDDEN' };
+          return;
+        }
+
+        if (booking.status !== 'CONFIRMED') {
+          result = { kind: 'BOOKING_ALREADY_CANCELLED' };
+          return;
+        }
+
+        const event = await this.eventModel.findById(booking.event).session(session).exec();
+
+        if (event === null) {
+          result = { kind: 'BOOKING_NOT_FOUND' };
+          return;
+        }
+
+        if (event.startsAt <= input.now) {
+          result = { kind: 'EVENT_ALREADY_STARTED' };
+          return;
+        }
+
+        const cancelledBooking = await this.bookingModel
+          .findOneAndUpdate(
+            { _id: booking._id, status: 'CONFIRMED' },
+            { $set: { status: 'CANCELLED', cancelledAt: input.now } },
+            { new: true, session },
+          )
+          .exec();
+
+        if (cancelledBooking === null) {
+          result = { kind: 'BOOKING_ALREADY_CANCELLED' };
+          return;
+        }
+
+        await this.eventModel
+          .updateOne({ _id: event._id }, { $inc: { seatsAvailable: booking.tickets } }, { session })
+          .exec();
+        result = { kind: 'CANCELLED', booking: toBooking(cancelledBooking) };
+      });
+
+      if (result === undefined) {
+        throw new Error('Booking cancellation transaction completed without a result.');
+      }
+
+      return result;
+    } finally {
+      await session.endSession();
+    }
   }
 
   public async reserveAndCreate(input: BookingReservationInput): Promise<BookingReservationResult> {

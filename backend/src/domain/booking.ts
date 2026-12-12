@@ -34,3 +34,16 @@ export type BookingReservationResult =
   | { kind: 'EVENT_NOT_FOUND' }
   | { kind: 'EVENT_ALREADY_STARTED' }
   | { kind: 'INSUFFICIENT_SEATS' };
+
+export interface BookingCancellationInput {
+  bookingId: string;
+  now: Date;
+  userId: string;
+}
+
+export type BookingCancellationResult =
+  | { booking: Booking; kind: 'CANCELLED' }
+  | { kind: 'BOOKING_NOT_FOUND' }
+  | { kind: 'BOOKING_FORBIDDEN' }
+  | { kind: 'BOOKING_ALREADY_CANCELLED' }
+  | { kind: 'EVENT_ALREADY_STARTED' };
