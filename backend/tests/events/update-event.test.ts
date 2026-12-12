@@ -132,4 +132,14 @@ describe('PUT /api/events/:id', () => {
 
     expect(response.status).toBe(403);
   });
+
+  it('requires a token', async () => {
+    const event = await EventModel.create(originalEvent);
+
+    const response = await request(createApp())
+      .put(`/api/events/${event._id.toString()}`)
+      .send(updatedEvent);
+
+    expect(response.status).toBe(401);
+  });
 });

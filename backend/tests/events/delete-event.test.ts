@@ -55,4 +55,13 @@ describe('DELETE /api/events/:id', () => {
     expect(response.status).toBe(403);
     await expect(EventModel.findById(storedEvent._id).exec()).resolves.not.toBeNull();
   });
+
+  it('requires a token', async () => {
+    const storedEvent = await EventModel.create(event);
+
+    const response = await request(createApp()).delete(`/api/events/${storedEvent._id.toString()}`);
+
+    expect(response.status).toBe(401);
+    await expect(EventModel.findById(storedEvent._id).exec()).resolves.not.toBeNull();
+  });
 });

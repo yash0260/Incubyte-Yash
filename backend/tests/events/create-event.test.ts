@@ -107,6 +107,24 @@ describe('POST /api/events', () => {
     });
   });
 
+  it('allows exactly one of two simultaneous requests with the same event code', async () => {
+    await EventModel.init();
+    const app = createApp();
+
+    const responses = await Promise.all([
+      request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${tokenFor('ADMIN')}`)
+        .send(validEvent),
+      request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${tokenFor('ADMIN')}`)
+        .send({ ...validEvent, name: 'Simultaneous duplicate' }),
+    ]);
+
+    expect(responses.map((response) => response.status).sort()).toEqual([201, 409]);
+  });
+
   it('requires an administrator', async () => {
     const unauthenticatedResponse = await request(createApp()).post('/api/events').send(validEvent);
     const userResponse = await request(createApp())
