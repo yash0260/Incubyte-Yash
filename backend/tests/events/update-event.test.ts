@@ -35,6 +35,9 @@ const eventResponseSchema = z.object({
   ticketPricePaise: z.number().int(),
   seatsAvailable: z.number().int(),
 });
+const errorResponseSchema = z.object({
+  error: z.object({ code: z.string(), message: z.string() }),
+});
 
 function tokenFor(role: 'USER' | 'ADMIN'): string {
   return jwt.sign({ role }, jwtSecret, { expiresIn: '1h', subject: `${role.toLowerCase()}-id` });
@@ -103,7 +106,7 @@ describe('PUT /api/events/:id', () => {
       .send({ ...updatedEvent, ticketPricePaise: 2999.5 });
 
     expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(errorResponseSchema.parse(response.body).error.code).toBe('VALIDATION_ERROR');
   });
 
   it.each(['not-an-object-id', new Types.ObjectId().toString()])(

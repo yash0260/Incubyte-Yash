@@ -40,4 +40,19 @@ export class MongooseEventRepository implements EventRepository {
       throw error;
     }
   }
+
+  public async update(id: string, event: CreateEvent): Promise<Event | null> {
+    try {
+      const updatedEvent = await this.eventModel
+        .findByIdAndUpdate(id, event, { new: true, runValidators: true })
+        .exec();
+      return updatedEvent === null ? null : toEvent(updatedEvent);
+    } catch (error: unknown) {
+      if (isDuplicateKeyError(error)) {
+        throw new DuplicateEventCodeError();
+      }
+
+      throw error;
+    }
+  }
 }

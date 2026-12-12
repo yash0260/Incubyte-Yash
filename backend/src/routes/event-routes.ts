@@ -7,6 +7,7 @@ export function createEventRouter(eventController: EventController): Router {
   const router = Router();
 
   router.post('/', authenticate, requireAdmin, eventController.create);
+  router.put('/:id', authenticate, requireAdmin, eventController.update);
 
   return router;
 }

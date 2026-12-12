@@ -1,8 +1,9 @@
 import type { Request, Response } from 'express';
+import { Types } from 'mongoose';
 import { z } from 'zod';
 
 import { eventCategories, type Event } from '../domain/event.js';
-import { ValidationError } from '../errors/application-errors.js';
+import { NotFoundError, ValidationError } from '../errors/application-errors.js';
 import type { EventService } from '../services/event-service.js';
 
 const eventInputSchema = z.object({
@@ -43,5 +44,22 @@ export class EventController {
 
     const event = await this.eventService.create(parsedBody.data);
     response.status(201).json(toResponse(event));
+  };
+
+  public update = async (request: Request, response: Response): Promise<void> => {
+    const { id } = request.params;
+
+    if (typeof id !== 'string' || !Types.ObjectId.isValid(id)) {
+      throw new NotFoundError('Event not found.');
+    }
+
+    const parsedBody = eventInputSchema.safeParse(request.body);
+
+    if (!parsedBody.success) {
+      throw new ValidationError('Invalid event data.');
+    }
+
+    const event = await this.eventService.update(id, parsedBody.data);
+    response.status(200).json(toResponse(event));
   };
 }
