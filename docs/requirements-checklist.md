@@ -19,14 +19,14 @@ This checklist is the implementation definition of done. It is a faithful, testa
 
 - [x] Allow users to register.
 - [x] Allow users to log in.
-- [ ] Secure applicable API endpoints with token-based authentication (for example, JWT).
+- [x] Secure applicable API endpoints with token-based authentication (for example, JWT).
 - [ ] Restrict admin-only operations to administrators.
 
 ### Event API
 
 - [x] `POST /api/events` creates an event and is admin-only.
-- [ ] `GET /api/events` lists all upcoming events.
-- [ ] `GET /api/events/search` searches events by name, venue, category, date range, or price range.
+- [x] `GET /api/events` lists all upcoming events.
+- [x] `GET /api/events/search` searches events by name, venue, category, date range, or price range.
 - [x] `PUT /api/events/:id` updates an event and is admin-only.
 - [x] `DELETE /api/events/:id` deletes an event and is admin-only.
 - [x] Store a unique event ID for every event.

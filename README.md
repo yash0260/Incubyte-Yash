@@ -13,6 +13,8 @@ An Event Ticket Booking System built as an Incubyte TDD kata. The project is bei
 - `ticketPricePaise` and `seatsAvailable` accept only non-negative integers. A zero-price event and a sold-out event are both valid records.
 - Event creation and replacement updates accept a valid ISO 8601 timestamp, including a past timestamp; the assessment prohibits booking past events, not creating historical records.
 - `PUT /api/events/:id` is a full replacement and therefore requires every event field. Successful deletion returns `204 No Content`.
+- Event browsing and search require a valid JWT, following the assessment's classification of event endpoints as protected; they do not require the `ADMIN` role.
+- Search matches escaped user input as a case-insensitive substring. Search date and price boundaries are inclusive, and search can return historical events; only `GET /api/events` is restricted to upcoming events.
 
 ## My AI Usage
 
