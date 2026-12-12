@@ -1,4 +1,8 @@
-import { loadEnvironment } from '../../src/config/env.js';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { loadEnvironment, loadRuntimeEnvironment } from '../../src/config/env.js';
 
 const validEnvironment: NodeJS.ProcessEnv = {
   JWT_SECRET: 'a-very-long-test-secret',
@@ -28,5 +32,30 @@ describe('loadEnvironment', () => {
     const environment: NodeJS.ProcessEnv = { ...validEnvironment, NODE_ENV: 'production' };
 
     expect(loadEnvironment(environment).databaseUri).toBe(environment['MONGODB_URI']);
+  });
+
+  it('loads development configuration from an env file before validating it', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'event-ticket-booking-env-'));
+    const envFile = join(directory, '.env');
+    writeFileSync(
+      envFile,
+      [
+        'JWT_SECRET=a-very-long-development-secret',
+        'MONGODB_URI=mongodb://localhost:27017/application',
+        'NODE_ENV=development',
+        'PORT=3000',
+        'TEST_MONGODB_URI=mongodb://localhost:27017/test',
+      ].join('\n'),
+    );
+
+    try {
+      expect(loadRuntimeEnvironment({}, envFile)).toMatchObject({
+        nodeEnv: 'development',
+        port: 3000,
+        databaseUri: 'mongodb://localhost:27017/application',
+      });
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
   });
 });
