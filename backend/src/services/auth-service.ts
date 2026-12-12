@@ -1,8 +1,9 @@
 import type { CreateUser, PublicUser, User, UserRole } from '../domain/user.js';
-import { ConflictError } from '../errors/application-errors.js';
+import { ConflictError, UnauthorizedError } from '../errors/application-errors.js';
 import type { UserRepository } from '../repositories/user-repository.js';
 
 export interface PasswordHasher {
+  compare(password: string, passwordHash: string): Promise<boolean>;
   hash(password: string): Promise<string>;
 }
 
@@ -13,6 +14,11 @@ export interface TokenIssuer {
 export interface RegistrationInput {
   email: string;
   name: string;
+  password: string;
+}
+
+export interface LoginInput {
+  email: string;
   password: string;
 }
 
@@ -53,6 +59,20 @@ export class AuthService {
       role: 'USER' satisfies UserRole,
     };
     const user = await this.userRepository.create(newUser);
+
+    return {
+      token: this.tokenIssuer.issue(user),
+      user: toPublicUser(user),
+    };
+  }
+
+  public async login(input: LoginInput): Promise<AuthenticationResult> {
+    const email = input.email.trim().toLowerCase();
+    const user = await this.userRepository.findByEmail(email);
+
+    if (user === null || !(await this.passwordHasher.compare(input.password, user.passwordHash))) {
+      throw new UnauthorizedError('Invalid email or password.');
+    }
 
     return {
       token: this.tokenIssuer.issue(user),

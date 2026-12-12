@@ -10,6 +10,11 @@ const registrationSchema = z.object({
   password: z.string().min(8),
 });
 
+const loginSchema = z.object({
+  email: z.string().trim().email(),
+  password: z.string().min(1),
+});
+
 export class AuthController {
   public constructor(private readonly authService: AuthService) {}
 
@@ -22,5 +27,16 @@ export class AuthController {
 
     const authentication = await this.authService.register(parsedBody.data);
     response.status(201).json(authentication);
+  };
+
+  public login = async (request: Request, response: Response): Promise<void> => {
+    const parsedBody = loginSchema.safeParse(request.body);
+
+    if (!parsedBody.success) {
+      throw new ValidationError('Invalid login data.');
+    }
+
+    const authentication = await this.authService.login(parsedBody.data);
+    response.status(200).json(authentication);
   };
 }

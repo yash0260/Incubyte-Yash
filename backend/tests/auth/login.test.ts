@@ -13,7 +13,9 @@ const authenticationResponseSchema = z.object({
     role: z.enum(['USER', 'ADMIN']),
   }),
 });
-const errorResponseSchema = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
+const errorResponseSchema = z.object({
+  error: z.object({ code: z.string(), message: z.string() }),
+});
 
 async function registerAda(): Promise<void> {
   await request(createApp()).post('/api/auth/register').send({
