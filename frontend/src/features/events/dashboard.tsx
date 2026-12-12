@@ -5,6 +5,7 @@ import { Button, Input, Modal, Toast } from "../../components/ui";
 import { ApiError, apiRequest } from "../../lib/api";
 import { EventCard } from "./event-card";
 import { EmptyEventsState } from "./empty-events-state";
+import { EventToolbar } from "./event-toolbar";
 import type { Category, Event } from "./types";
 const categories: Category[] = ["CONCERT", "CONFERENCE", "SPORTS", "THEATRE"];
 function queryFrom(params: URLSearchParams): string {
@@ -69,7 +70,18 @@ export function EventsDashboard(): React.ReactElement {
   const hasFilters = Array.from(params.keys()).length > 0;
   return (
     <main className="mx-auto max-w-6xl p-4 sm:p-6">
-      <h1 className="text-4xl font-black">What&apos;s on</h1>
+      <section className="mb-5 rounded-3xl bg-[linear-gradient(115deg,#18212f,#30435d)] px-6 py-6 text-white">
+        <p className="text-sm font-bold uppercase tracking-[.2em] text-sand">
+          Seatwise picks
+        </p>
+        <h1 className="mt-1 text-3xl font-black">What&apos;s on</h1>
+        <p className="mt-1 text-white/70">Discover a plan worth making.</p>
+        <p className="mt-4 text-sm font-bold">{data.length} upcoming events</p>
+      </section>
+      <EventToolbar
+        activeCategory={(pending.get("category") as Category | null) ?? ""}
+        onCategoryChange={(category) => set("category", category)}
+      />
       <div className="my-6 grid gap-3 rounded-2xl bg-sand/50 p-4 sm:grid-cols-3">
         <label>
           Event name
