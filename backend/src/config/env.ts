@@ -1,4 +1,7 @@
+import { config } from 'dotenv';
 import { z } from 'zod';
+
+config({ quiet: true });
 
 const environmentSchema = z.object({
   JWT_SECRET: z.string().min(16),
@@ -31,4 +34,12 @@ export function loadEnvironment(input: NodeJS.ProcessEnv): ApplicationEnvironmen
     nodeEnv: environment.NODE_ENV,
     port: environment.PORT,
   };
+}
+
+export function loadRuntimeEnvironment(
+  input: NodeJS.ProcessEnv,
+  envFilePath = '.env',
+): ApplicationEnvironment {
+  config({ path: envFilePath, processEnv: input, quiet: true });
+  return loadEnvironment(input);
 }
