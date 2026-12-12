@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Badge, Button, Card, Input, Toast } from "../../components/ui";
 import { ApiError, apiRequest, type AuthResponse } from "../../lib/api";
 import { useAuth } from "./auth-context";
+import { AuthShell } from "./auth-shell";
 const schema = z.object({
   email: z.string().email("Enter a valid email address."),
   password: z.string().min(8, "Password must contain at least 8 characters."),
@@ -18,6 +19,7 @@ export function LoginPage(): React.ReactElement {
     formState: { errors, isSubmitting },
   } = useForm<LoginFields>({ resolver: zodResolver(schema) });
   const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
   const { signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -40,7 +42,7 @@ export function LoginPage(): React.ReactElement {
     }
   };
   return (
-    <main className="mx-auto grid min-h-screen max-w-md place-items-center p-6">
+    <AuthShell>
       <Card>
         <Badge>Seatwise</Badge>
         <h1 className="mt-4 text-3xl font-bold">Welcome back</h1>
@@ -56,21 +58,39 @@ export function LoginPage(): React.ReactElement {
         >
           <label>
             Email
-            <Input type="email" {...register("email")} />
+            <Input autoFocus type="email" {...register("email")} />
           </label>
           {errors.email && (
             <p className="text-sm text-red-700">{errors.email.message}</p>
           )}
           <label>
             Password
-            <Input type="password" {...register("password")} />
+            <div className="relative">
+              <Input
+                type={showPassword ? "text" : "password"}
+                {...register("password")}
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((value) => !value)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-bold text-coral"
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
           </label>
           {errors.password && (
             <p className="text-sm text-red-700">{errors.password.message}</p>
           )}
           {error && <Toast>{error}</Toast>}
-          <Button type="submit" disabled={isSubmitting}>
-            Sign in
+          <Button
+            className="w-full min-h-12"
+            type="submit"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Signing in…" : "Sign in"}
           </Button>
         </form>
         <p className="mt-4 text-sm">
@@ -80,6 +100,6 @@ export function LoginPage(): React.ReactElement {
           </Link>
         </p>
       </Card>
-    </main>
+    </AuthShell>
   );
 }
