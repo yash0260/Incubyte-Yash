@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { Button, Input, Modal, Toast } from "../../components/ui";
 import { ApiError, apiRequest } from "../../lib/api";
 import { EventCard } from "./event-card";
+import { EmptyEventsState } from "./empty-events-state";
 import type { Category, Event } from "./types";
 const categories: Category[] = ["CONCERT", "CONFERENCE", "SPORTS", "THEATRE"];
 function queryFrom(params: URLSearchParams): string {
@@ -31,7 +32,11 @@ export function EventsDashboard(): React.ReactElement {
     return () => clearTimeout(timer);
   }, [pending, setParams]);
   const search = useMemo(() => queryFrom(params), [params]);
-  const { data = [], isLoading } = useQuery({
+  const {
+    data = [],
+    isLoading,
+    error: queryError,
+  } = useQuery({
     queryKey: ["events", search],
     queryFn: () =>
       apiRequest<Event[]>(`/events${search === "" ? "" : `/search?${search}`}`),
@@ -60,62 +65,93 @@ export function EventsDashboard(): React.ReactElement {
     }
     setPending(next);
   };
+  const clearFilters = () => setPending(new URLSearchParams());
+  const hasFilters = Array.from(params.keys()).length > 0;
   return (
     <main className="mx-auto max-w-6xl p-4 sm:p-6">
       <h1 className="text-4xl font-black">What&apos;s on</h1>
       <div className="my-6 grid gap-3 rounded-2xl bg-sand/50 p-4 sm:grid-cols-3">
-        <Input
-          aria-label="Search name"
-          placeholder="Event name"
-          defaultValue={params.get("name") ?? ""}
-          onChange={(e) => set("name", e.target.value)}
-        />
-        <Input
-          aria-label="Search venue"
-          placeholder="Venue"
-          defaultValue={params.get("venue") ?? ""}
-          onChange={(e) => set("venue", e.target.value)}
-        />
-        <select
-          aria-label="Category"
-          value={pending.get("category") ?? ""}
-          onChange={(e) => set("category", e.target.value)}
-        >
-          <option value="">All categories</option>
-          {categories.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
-        <Input
-          aria-label="From date"
-          type="date"
-          onChange={(e) => set("from", e.target.value)}
-        />
-        <Input
-          aria-label="To date"
-          type="date"
-          onChange={(e) => set("to", e.target.value)}
-        />
-        <Input
-          aria-label="Minimum price in rupees"
-          type="number"
-          onChange={(e) => set("minPrice", e.target.value)}
-        />
-        <Input
-          aria-label="Maximum price in rupees"
-          type="number"
-          onChange={(e) => set("maxPrice", e.target.value)}
-        />
+        <label>
+          Event name
+          <Input
+            aria-label="Event name"
+            placeholder="Event name"
+            defaultValue={params.get("name") ?? ""}
+            onChange={(e) => set("name", e.target.value)}
+          />
+        </label>
+        <label>
+          Venue
+          <Input
+            aria-label="Venue"
+            placeholder="Venue"
+            defaultValue={params.get("venue") ?? ""}
+            onChange={(e) => set("venue", e.target.value)}
+          />
+        </label>
+        <label>
+          Category
+          <select
+            aria-label="Category"
+            value={pending.get("category") ?? ""}
+            onChange={(e) => set("category", e.target.value)}
+          >
+            <option value="">All categories</option>
+            {categories.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          From date
+          <Input
+            aria-label="From date"
+            placeholder="From date"
+            type="date"
+            onChange={(e) => set("from", e.target.value)}
+          />
+        </label>
+        <label>
+          To date
+          <Input
+            aria-label="To date"
+            placeholder="To date"
+            type="date"
+            onChange={(e) => set("to", e.target.value)}
+          />
+        </label>
+        <label>
+          Min price (₹)
+          <Input
+            aria-label="Min price (₹)"
+            placeholder="Min price (₹)"
+            type="number"
+            onChange={(e) => set("minPrice", e.target.value)}
+          />
+        </label>
+        <label>
+          Max price (₹)
+          <Input
+            aria-label="Max price (₹)"
+            placeholder="Max price (₹)"
+            type="number"
+            onChange={(e) => set("maxPrice", e.target.value)}
+          />
+        </label>
       </div>
       {error && <Toast>{error}</Toast>}
-      {isLoading ? (
+      {queryError ? (
+        <Toast>
+          {queryError instanceof ApiError
+            ? queryError.message
+            : "Unable to load events."}
+        </Toast>
+      ) : isLoading ? (
         <p aria-label="Loading events" className="animate-pulse">
           Loading events…
         </p>
       ) : data.length === 0 ? (
-        <p className="rounded-xl bg-white p-8 text-center">
-          No events match these filters.
-        </p>
+        <EmptyEventsState filtered={hasFilters} onClear={clearFilters} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {data.map((event) => (
