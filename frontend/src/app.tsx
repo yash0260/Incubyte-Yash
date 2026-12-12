@@ -7,11 +7,13 @@ import { RegisterPage } from "./features/auth/register-page";
 import { EventsDashboard } from "./features/events/dashboard";
 import { BookingsPage } from "./features/bookings/bookings-page";
 import { AdminEventsPage } from "./features/admin/admin-events-page";
+import { SiteHeader } from "./components/site-header";
 const queryClient = new QueryClient();
 export function App(): React.ReactElement {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <SiteHeader />
         <Routes>
           <Route path="/" element={<EventsDashboard />} />
           <Route path="/login" element={<LoginPage />} />
