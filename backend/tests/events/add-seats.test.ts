@@ -7,7 +7,10 @@ import { createApp } from '../../src/app.js';
 import { EventModel } from '../../src/models/event.js';
 
 const jwtSecret = 'a-very-long-test-secret';
-const errorResponseSchema = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
+const errorResponseSchema = z.object({
+  error: z.object({ code: z.string(), message: z.string() }),
+});
+const eventResponseSchema = z.object({ seatsAvailable: z.number().int() });
 
 function tokenFor(role: 'USER' | 'ADMIN'): string {
   return jwt.sign({ role }, jwtSecret, { expiresIn: '1h', subject: `${role.toLowerCase()}-id` });
@@ -35,8 +38,10 @@ describe('POST /api/events/:id/add-seats', () => {
       .send({ seats: 5 });
 
     expect(response.status).toBe(200);
-    expect(response.body.seatsAvailable).toBe(15);
-    await expect(EventModel.findById(event._id).select('seatsAvailable').lean().exec()).resolves.toMatchObject({
+    expect(eventResponseSchema.parse(response.body).seatsAvailable).toBe(15);
+    await expect(
+      EventModel.findById(event._id).select('seatsAvailable').lean().exec(),
+    ).resolves.toMatchObject({
       seatsAvailable: 15,
     });
   });

@@ -19,6 +19,8 @@ const eventInputSchema = z.object({
   seatsAvailable: z.number().int().nonnegative(),
 });
 
+const addSeatsSchema = z.object({ seats: z.number().int().positive() });
+
 const searchSchema = z.object({
   name: z.string().trim().min(1).optional(),
   venue: z.string().trim().min(1).optional(),
@@ -72,6 +74,17 @@ export class EventController {
 
     const event = await this.eventService.create(parsedBody.data);
     response.status(201).json(toResponse(event));
+  };
+
+  public addSeats = async (request: Request, response: Response): Promise<void> => {
+    const parsedBody = addSeatsSchema.safeParse(request.body);
+
+    if (!parsedBody.success) {
+      throw new ValidationError('Invalid seat quantity.');
+    }
+
+    const event = await this.eventService.addSeats(getEventId(request), parsedBody.data.seats);
+    response.status(200).json(toResponse(event));
   };
 
   public delete = async (request: Request, response: Response): Promise<void> => {

@@ -22,6 +22,16 @@ export class EventService {
     });
   }
 
+  public async addSeats(id: string, seats: number): Promise<Event> {
+    const event = await this.eventRepository.addSeats(id, seats);
+
+    if (event === null) {
+      throw new NotFoundError('Event not found.');
+    }
+
+    return event;
+  }
+
   public async delete(id: string): Promise<void> {
     if (await this.bookingRepository.hasConfirmedBookings(id)) {
       throw new EventHasConfirmedBookingsError();

@@ -78,6 +78,13 @@ function toSearchQuery(criteria: EventSearchCriteria): FilterQuery<EventDocument
 export class MongooseEventRepository implements EventRepository {
   public constructor(private readonly eventModel: Model<EventDocument>) {}
 
+  public async addSeats(id: string, seats: number): Promise<Event | null> {
+    const event = await this.eventModel
+      .findByIdAndUpdate(id, { $inc: { seatsAvailable: seats } }, { new: true })
+      .exec();
+    return event === null ? null : toEvent(event);
+  }
+
   public async create(event: CreateEvent): Promise<Event> {
     try {
       const createdEvent = await this.eventModel.create(event);
