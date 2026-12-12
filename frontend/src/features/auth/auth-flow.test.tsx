@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 
 import { AuthProvider } from "./auth-context";
 import { LoginPage } from "./login-page";
@@ -27,12 +27,17 @@ describe("authentication UI", () => {
     ).toBeInTheDocument();
   });
 
-  it("redirects logged-out visitors from a protected route", () => {
+  it("redirects logged-out visitors from a protected route and remembers it", () => {
+    function LoginLocation(): React.ReactElement {
+      const location = useLocation();
+      return <p>{(location.state as { from?: { pathname: string } } | null)?.from?.pathname ?? 'missing return path'}</p>;
+    }
+
     render(
       <MemoryRouter initialEntries={["/bookings"]}>
         <AuthProvider>
           <Routes>
-            <Route path="/login" element={<p>Login screen</p>} />
+            <Route path="/login" element={<LoginLocation />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/bookings" element={<p>Bookings</p>} />
             </Route>
@@ -41,6 +46,6 @@ describe("authentication UI", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText("Login screen")).toBeInTheDocument();
+    expect(screen.getByText('/bookings')).toBeInTheDocument();
   });
 });
