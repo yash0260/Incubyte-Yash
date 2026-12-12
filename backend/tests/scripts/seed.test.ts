@@ -22,14 +22,20 @@ describe('seedDatabase', () => {
     await seedDatabase(input);
 
     await expect(UserModel.countDocuments().exec()).resolves.toBe(2);
-    await expect(UserModel.findOne({ email: input.admin.email }).lean().exec()).resolves.toMatchObject({
+    await expect(
+      UserModel.findOne({ email: input.admin.email }).lean().exec(),
+    ).resolves.toMatchObject({
       role: 'ADMIN',
     });
-    await expect(UserModel.findOne({ email: input.user.email }).lean().exec()).resolves.toMatchObject({
+    await expect(
+      UserModel.findOne({ email: input.user.email }).lean().exec(),
+    ).resolves.toMatchObject({
       role: 'USER',
     });
     await expect(EventModel.countDocuments().exec()).resolves.toBe(12);
-    await expect(EventModel.countDocuments({ startsAt: { $lt: input.now } }).exec()).resolves.toBe(1);
+    await expect(EventModel.countDocuments({ startsAt: { $lt: input.now } }).exec()).resolves.toBe(
+      1,
+    );
     await expect(EventModel.countDocuments({ seatsAvailable: 0 }).exec()).resolves.toBe(1);
     await expect(EventModel.distinct('category').exec()).resolves.toEqual(
       expect.arrayContaining(['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE']),
