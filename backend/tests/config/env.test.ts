@@ -23,4 +23,10 @@ describe('loadEnvironment', () => {
       validEnvironment['TEST_MONGODB_URI'],
     );
   });
+
+  it('uses the application database outside test mode', () => {
+    const environment: NodeJS.ProcessEnv = { ...validEnvironment, NODE_ENV: 'production' };
+
+    expect(loadEnvironment(environment).databaseUri).toBe(environment['MONGODB_URI']);
+  });
 });

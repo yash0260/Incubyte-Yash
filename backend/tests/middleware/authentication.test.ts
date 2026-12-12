@@ -21,6 +21,10 @@ function createProtectedApp() {
     void request;
     response.status(200).json({ status: 'administrator' });
   });
+  app.get('/admin-only', requireAdmin, (request: Request, response: Response) => {
+    void request;
+    response.status(200).json({ status: 'administrator' });
+  });
   app.use(errorHandler);
 
   return app;
@@ -55,6 +59,25 @@ describe('authentication middleware', () => {
     },
   );
 
+  it.each(['Basic token', 'Bearer'])('rejects malformed authorization headers', async (header) => {
+    const response = await request(createProtectedApp())
+      .get('/protected')
+      .set('Authorization', header);
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual(errorResponse);
+  });
+
+  it('rejects a token without the required authentication claims', async () => {
+    const token = jwt.sign({}, jwtSecret, { expiresIn: '1h', subject: 'user-id' });
+    const response = await request(createProtectedApp())
+      .get('/protected')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual(errorResponse);
+  });
+
   it('allows a valid token to access a protected endpoint', async () => {
     const response = await request(createProtectedApp())
       .get('/protected')
@@ -72,6 +95,15 @@ describe('authentication middleware', () => {
     expect(response.status).toBe(403);
     expect(response.body).toEqual({
       error: { code: 'FORBIDDEN', message: 'Administrator access is required.' },
+    });
+  });
+
+  it('rejects an admin guard used without authentication middleware', async () => {
+    const response = await request(createProtectedApp()).get('/admin-only');
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({
+      error: { code: 'UNAUTHORIZED', message: 'Authentication token is required.' },
     });
   });
 });

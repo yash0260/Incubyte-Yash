@@ -88,4 +88,23 @@ describe('POST /api/auth/register', () => {
       },
     });
   });
+
+  it('preserves unique email enforcement for concurrent registration attempts', async () => {
+    await UserModel.init();
+
+    const requests = await Promise.all([
+      request(createApp()).post('/api/auth/register').send({
+        name: 'Ada Lovelace',
+        email: 'ada@example.com',
+        password,
+      }),
+      request(createApp()).post('/api/auth/register').send({
+        name: 'Another Ada',
+        email: 'ADA@EXAMPLE.COM',
+        password,
+      }),
+    ]);
+
+    expect(requests.map((response) => response.status).sort()).toEqual([201, 409]);
+  });
 });
