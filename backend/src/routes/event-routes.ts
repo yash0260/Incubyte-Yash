@@ -8,6 +8,7 @@ export function createEventRouter(eventController: EventController): Router {
 
   router.post('/', authenticate, requireAdmin, eventController.create);
   router.put('/:id', authenticate, requireAdmin, eventController.update);
+  router.delete('/:id', authenticate, requireAdmin, eventController.delete);
 
   return router;
 }

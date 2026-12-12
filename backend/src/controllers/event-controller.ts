@@ -32,6 +32,16 @@ function toResponse(event: Event) {
   };
 }
 
+function getEventId(request: Request): string {
+  const { id } = request.params;
+
+  if (typeof id !== 'string' || !Types.ObjectId.isValid(id)) {
+    throw new NotFoundError('Event not found.');
+  }
+
+  return id;
+}
+
 export class EventController {
   public constructor(private readonly eventService: EventService) {}
 
@@ -46,12 +56,13 @@ export class EventController {
     response.status(201).json(toResponse(event));
   };
 
-  public update = async (request: Request, response: Response): Promise<void> => {
-    const { id } = request.params;
+  public delete = async (request: Request, response: Response): Promise<void> => {
+    await this.eventService.delete(getEventId(request));
+    response.status(204).send();
+  };
 
-    if (typeof id !== 'string' || !Types.ObjectId.isValid(id)) {
-      throw new NotFoundError('Event not found.');
-    }
+  public update = async (request: Request, response: Response): Promise<void> => {
+    const id = getEventId(request);
 
     const parsedBody = eventInputSchema.safeParse(request.body);
 

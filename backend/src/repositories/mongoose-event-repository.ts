@@ -41,6 +41,11 @@ export class MongooseEventRepository implements EventRepository {
     }
   }
 
+  public async deleteById(id: string): Promise<boolean> {
+    const deletedEvent = await this.eventModel.findByIdAndDelete(id).exec();
+    return deletedEvent !== null;
+  }
+
   public async update(id: string, event: CreateEvent): Promise<Event | null> {
     try {
       const updatedEvent = await this.eventModel

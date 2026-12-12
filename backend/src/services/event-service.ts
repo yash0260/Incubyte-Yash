@@ -14,6 +14,14 @@ export class EventService {
     });
   }
 
+  public async delete(id: string): Promise<void> {
+    const wasDeleted = await this.eventRepository.deleteById(id);
+
+    if (!wasDeleted) {
+      throw new NotFoundError('Event not found.');
+    }
+  }
+
   public async update(id: string, input: CreateEvent): Promise<Event> {
     const event = await this.eventRepository.update(id, {
       ...input,
