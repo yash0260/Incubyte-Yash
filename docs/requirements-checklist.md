@@ -17,8 +17,8 @@ This checklist is the implementation definition of done. It is a faithful, testa
 
 ### Authentication and authorization
 
-- [ ] Allow users to register.
-- [ ] Allow users to log in.
+- [x] Allow users to register.
+- [x] Allow users to log in.
 - [ ] Secure applicable API endpoints with token-based authentication (for example, JWT).
 - [ ] Restrict admin-only operations to administrators.
 
