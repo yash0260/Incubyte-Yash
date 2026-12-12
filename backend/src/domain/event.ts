@@ -24,3 +24,13 @@ export interface CreateEvent {
   ticketPricePaise: number;
   venue: string;
 }
+
+export interface EventSearchCriteria {
+  category?: EventCategory | undefined;
+  from?: Date | undefined;
+  maxPrice?: number | undefined;
+  minPrice?: number | undefined;
+  name?: string | undefined;
+  to?: Date | undefined;
+  venue?: string | undefined;
+}

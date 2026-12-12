@@ -1,5 +1,5 @@
-import type { CreateEvent, Event } from '../domain/event.js';
-import { NotFoundError } from '../errors/application-errors.js';
+import type { CreateEvent, Event, EventSearchCriteria } from '../domain/event.js';
+import { NotFoundError, ValidationError } from '../errors/application-errors.js';
 import type { EventRepository } from '../repositories/event-repository.js';
 
 export class EventService {
@@ -24,6 +24,26 @@ export class EventService {
 
   public listUpcoming(): Promise<Event[]> {
     return this.eventRepository.findUpcoming(new Date());
+  }
+
+  public search(criteria: EventSearchCriteria): Promise<Event[]> {
+    if (criteria.from !== undefined && criteria.to !== undefined && criteria.from > criteria.to) {
+      throw new ValidationError('The from date cannot be after the to date.');
+    }
+
+    if (
+      criteria.minPrice !== undefined &&
+      criteria.maxPrice !== undefined &&
+      criteria.minPrice > criteria.maxPrice
+    ) {
+      throw new ValidationError('The minimum price cannot exceed the maximum price.');
+    }
+
+    return this.eventRepository.search({
+      ...criteria,
+      name: criteria.name?.trim(),
+      venue: criteria.venue?.trim(),
+    });
   }
 
   public async update(id: string, input: CreateEvent): Promise<Event> {

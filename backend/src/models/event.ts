@@ -27,4 +27,8 @@ const eventSchema = new Schema<EventDocument>(
   { timestamps: true },
 );
 
+eventSchema.index({ startsAt: 1 });
+eventSchema.index({ category: 1, startsAt: 1 });
+eventSchema.index({ ticketPricePaise: 1, startsAt: 1 });
+
 export const EventModel = model<EventDocument>('Event', eventSchema);

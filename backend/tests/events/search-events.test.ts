@@ -17,7 +17,9 @@ const eventResponseSchema = z.object({
   seatsAvailable: z.number().int(),
 });
 const eventListResponseSchema = z.array(eventResponseSchema);
-const errorResponseSchema = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
+const errorResponseSchema = z.object({
+  error: z.object({ code: z.string(), message: z.string() }),
+});
 
 function userToken(): string {
   return jwt.sign({ role: 'USER' }, jwtSecret, { expiresIn: '1h', subject: 'user-id' });

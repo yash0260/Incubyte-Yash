@@ -1,6 +1,6 @@
-import type { Model } from 'mongoose';
+import type { FilterQuery, Model } from 'mongoose';
 
-import type { CreateEvent, Event } from '../domain/event.js';
+import type { CreateEvent, Event, EventSearchCriteria } from '../domain/event.js';
 import { DuplicateEventCodeError } from '../errors/application-errors.js';
 import type { EventDocument } from '../models/event.js';
 
@@ -23,6 +23,56 @@ function toEvent(document: EventDocument & { _id: { toString(): string } }): Eve
 
 function isDuplicateKeyError(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 11000;
+}
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function toSearchQuery(criteria: EventSearchCriteria): FilterQuery<EventDocument> {
+  const query: FilterQuery<EventDocument> = {};
+
+  if (criteria.name !== undefined) {
+    query.name = { $regex: new RegExp(escapeRegex(criteria.name), 'i') };
+  }
+
+  if (criteria.venue !== undefined) {
+    query.venue = { $regex: new RegExp(escapeRegex(criteria.venue), 'i') };
+  }
+
+  if (criteria.category !== undefined) {
+    query.category = criteria.category;
+  }
+
+  if (criteria.from !== undefined || criteria.to !== undefined) {
+    const startsAt: { $gte?: Date; $lte?: Date } = {};
+
+    if (criteria.from !== undefined) {
+      startsAt.$gte = criteria.from;
+    }
+
+    if (criteria.to !== undefined) {
+      startsAt.$lte = criteria.to;
+    }
+
+    query.startsAt = startsAt;
+  }
+
+  if (criteria.minPrice !== undefined || criteria.maxPrice !== undefined) {
+    const ticketPricePaise: { $gte?: number; $lte?: number } = {};
+
+    if (criteria.minPrice !== undefined) {
+      ticketPricePaise.$gte = criteria.minPrice;
+    }
+
+    if (criteria.maxPrice !== undefined) {
+      ticketPricePaise.$lte = criteria.maxPrice;
+    }
+
+    query.ticketPricePaise = ticketPricePaise;
+  }
+
+  return query;
 }
 
 export class MongooseEventRepository implements EventRepository {
@@ -51,6 +101,11 @@ export class MongooseEventRepository implements EventRepository {
       .find({ startsAt: { $gt: now } })
       .sort({ startsAt: 1 })
       .exec();
+    return events.map((event) => toEvent(event));
+  }
+
+  public async search(criteria: EventSearchCriteria): Promise<Event[]> {
+    const events = await this.eventModel.find(toSearchQuery(criteria)).sort({ startsAt: 1 }).exec();
     return events.map((event) => toEvent(event));
   }
 

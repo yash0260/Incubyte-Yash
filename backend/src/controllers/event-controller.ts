@@ -19,6 +19,24 @@ const eventInputSchema = z.object({
   seatsAvailable: z.number().int().nonnegative(),
 });
 
+const searchSchema = z.object({
+  name: z.string().trim().min(1).optional(),
+  venue: z.string().trim().min(1).optional(),
+  category: z.enum(eventCategories).optional(),
+  from: z
+    .string()
+    .datetime({ offset: true })
+    .transform((value) => new Date(value))
+    .optional(),
+  to: z
+    .string()
+    .datetime({ offset: true })
+    .transform((value) => new Date(value))
+    .optional(),
+  minPrice: z.coerce.number().int().nonnegative().optional(),
+  maxPrice: z.coerce.number().int().nonnegative().optional(),
+});
+
 function toResponse(event: Event) {
   return {
     id: event.id,
@@ -63,6 +81,17 @@ export class EventController {
 
   public listUpcoming = async (_request: Request, response: Response): Promise<void> => {
     const events = await this.eventService.listUpcoming();
+    response.status(200).json(events.map((event) => toResponse(event)));
+  };
+
+  public search = async (request: Request, response: Response): Promise<void> => {
+    const parsedQuery = searchSchema.safeParse(request.query);
+
+    if (!parsedQuery.success) {
+      throw new ValidationError('Invalid event search filters.');
+    }
+
+    const events = await this.eventService.search(parsedQuery.data);
     response.status(200).json(events.map((event) => toResponse(event)));
   };
 
