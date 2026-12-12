@@ -10,3 +10,11 @@
     @apply block space-y-1 text-sm font-semibold;
   }
 }
+
+@layer base {
+  *:focus-visible { @apply outline-none ring-2 ring-coral ring-offset-2; }
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus { -webkit-text-fill-color: #18212f; -webkit-box-shadow: 0 0 0 1000px white inset; transition: background-color 9999s ease-out; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+}
