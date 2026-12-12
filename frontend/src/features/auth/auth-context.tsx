@@ -6,6 +6,7 @@ import {
   useState,
   type PropsWithChildren,
 } from "react";
+import { useNavigate } from "react-router-dom";
 import { onUnauthorized, setToken, type AuthUser } from "../../lib/api";
 interface AuthContextValue {
   user: AuthUser | null;
@@ -16,6 +17,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({
   children,
 }: PropsWithChildren): React.ReactElement {
+  const navigate = useNavigate();
   const [user, setUser] = useState<AuthUser | null>(() => {
     const stored = localStorage.getItem("seatwise-user");
     return stored === null ? null : (JSON.parse(stored) as AuthUser);
@@ -37,8 +39,11 @@ export function AuthProvider({
     [user],
   );
   useEffect(() => {
-    onUnauthorized(value.signOut);
-  }, [value]);
+    onUnauthorized(() => {
+      value.signOut();
+      navigate("/login", { replace: true, state: { sessionExpired: true } });
+    });
+  }, [navigate, value]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 export function useAuth(): AuthContextValue {

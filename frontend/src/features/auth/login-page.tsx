@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { Badge, Button, Card, Input, Toast } from "../../components/ui";
 import { ApiError, apiRequest, type AuthResponse } from "../../lib/api";
@@ -20,6 +20,10 @@ export function LoginPage(): React.ReactElement {
   const [error, setError] = useState<string | null>(null);
   const { signIn } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo =
+    (location.state as { from?: { pathname: string } } | null)?.from
+      ?.pathname ?? "/";
   const submit = async (values: LoginFields) => {
     setError(null);
     try {
@@ -28,7 +32,7 @@ export function LoginPage(): React.ReactElement {
         body: JSON.stringify(values),
       });
       signIn(result.token, result.user);
-      navigate("/");
+      navigate(redirectTo, { replace: true });
     } catch (caught: unknown) {
       setError(
         caught instanceof ApiError ? caught.message : "Unable to sign in.",
@@ -41,6 +45,10 @@ export function LoginPage(): React.ReactElement {
         <Badge>Seatwise</Badge>
         <h1 className="mt-4 text-3xl font-bold">Welcome back</h1>
         <p className="mt-2 text-ink/65">Sign in to manage your plans.</p>
+        {(location.state as { sessionExpired?: boolean } | null)
+          ?.sessionExpired === true && (
+          <Toast>Session expired. Please sign in again.</Toast>
+        )}
         <form
           className="mt-6 space-y-4"
           onSubmit={handleSubmit(submit)}

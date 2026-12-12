@@ -30,7 +30,12 @@ describe("authentication UI", () => {
   it("redirects logged-out visitors from a protected route and remembers it", () => {
     function LoginLocation(): React.ReactElement {
       const location = useLocation();
-      return <p>{(location.state as { from?: { pathname: string } } | null)?.from?.pathname ?? 'missing return path'}</p>;
+      return (
+        <p>
+          {(location.state as { from?: { pathname: string } } | null)?.from
+            ?.pathname ?? "missing return path"}
+        </p>
+      );
     }
 
     render(
@@ -46,6 +51,6 @@ describe("authentication UI", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('/bookings')).toBeInTheDocument();
+    expect(screen.getByText("/bookings")).toBeInTheDocument();
   });
 });

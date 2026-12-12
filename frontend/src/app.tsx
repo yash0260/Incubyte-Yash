@@ -15,7 +15,9 @@ export function App(): React.ReactElement {
       <AuthProvider>
         <SiteHeader />
         <Routes>
-          <Route path="/" element={<EventsDashboard />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<EventsDashboard />} />
+          </Route>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route element={<ProtectedRoute />}>
