@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { Types } from 'mongoose';
 import { z } from 'zod';
 
-import type { Booking } from '../domain/booking.js';
+import type { Booking, BookingWithEvent } from '../domain/booking.js';
 import { NotFoundError, UnauthorizedError, ValidationError } from '../errors/application-errors.js';
 import type { BookingService } from '../services/booking-service.js';
 
@@ -31,6 +31,22 @@ function toResponse(booking: Booking) {
   };
 }
 
+function toHistoryResponse({ booking, event }: BookingWithEvent) {
+  return {
+    ...toResponse(booking),
+    event: {
+      id: event.id,
+      eventCode: event.eventCode,
+      name: event.name,
+      venue: event.venue,
+      category: event.category,
+      startsAt: event.startsAt.toISOString(),
+      ticketPricePaise: event.ticketPricePaise,
+      seatsAvailable: event.seatsAvailable,
+    },
+  };
+}
+
 export class BookingController {
   public constructor(private readonly bookingService: BookingService) {}
 
@@ -52,5 +68,14 @@ export class BookingController {
       now: new Date(),
     });
     response.status(201).json(toResponse(booking));
+  };
+
+  public listMine = async (request: Request, response: Response): Promise<void> => {
+    if (request.authenticatedUser === undefined) {
+      throw new UnauthorizedError('Authentication token is required.');
+    }
+
+    const bookings = await this.bookingService.listForUser(request.authenticatedUser.id);
+    response.status(200).json(bookings.map(toHistoryResponse));
   };
 }

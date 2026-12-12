@@ -1,5 +1,7 @@
 import type { Types } from 'mongoose';
 
+import type { Event } from './event.js';
+
 export const bookingStatuses = ['CONFIRMED', 'CANCELLED'] as const;
 
 export type BookingStatus = (typeof bookingStatuses)[number];
@@ -13,6 +15,11 @@ export interface Booking {
   tickets: number;
   totalPricePaise: number;
   user: Types.ObjectId;
+}
+
+export interface BookingWithEvent {
+  booking: Booking;
+  event: Event;
 }
 
 export interface BookingReservationInput {

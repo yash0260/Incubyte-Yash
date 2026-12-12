@@ -5,9 +5,11 @@ import type {
   Booking,
   BookingReservationInput,
   BookingReservationResult,
+  BookingWithEvent,
 } from '../domain/booking.js';
 import type { BookingDocument } from '../models/booking.js';
 import type { EventDocument } from '../models/event.js';
+import type { Event } from '../domain/event.js';
 
 import type { BookingRepository } from './booking-repository.js';
 
@@ -24,6 +26,21 @@ function toBooking(document: BookingDocument & { _id: { toString(): string } }):
   };
 }
 
+function toEvent(document: EventDocument & { _id: { toString(): string } }): Event {
+  return {
+    id: document._id.toString(),
+    eventCode: document.eventCode,
+    name: document.name,
+    venue: document.venue,
+    category: document.category,
+    startsAt: document.startsAt,
+    ticketPricePaise: document.ticketPricePaise,
+    seatsAvailable: document.seatsAvailable,
+    createdAt: document.createdAt,
+    updatedAt: document.updatedAt,
+  };
+}
+
 export class MongooseBookingRepository implements BookingRepository {
   public constructor(
     private readonly eventModel: Model<EventDocument>,
@@ -33,6 +50,22 @@ export class MongooseBookingRepository implements BookingRepository {
   public async hasConfirmedBookings(eventId: string): Promise<boolean> {
     const booking = await this.bookingModel.exists({ event: eventId, status: 'CONFIRMED' }).exec();
     return booking !== null;
+  }
+
+  public async findForUser(userId: string): Promise<BookingWithEvent[]> {
+    const bookings = await this.bookingModel
+      .find({ user: new Types.ObjectId(userId) })
+      .sort({ bookedAt: -1 })
+      .exec();
+    const events = await this.eventModel
+      .find({ _id: { $in: bookings.map((booking) => booking.event) } })
+      .exec();
+    const eventsById = new Map(events.map((event) => [event._id.toString(), toEvent(event)]));
+
+    return bookings.flatMap((booking) => {
+      const event = eventsById.get(booking.event.toString());
+      return event === undefined ? [] : [{ booking: toBooking(booking), event }];
+    });
   }
 
   public async reserveAndCreate(input: BookingReservationInput): Promise<BookingReservationResult> {

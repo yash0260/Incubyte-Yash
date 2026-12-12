@@ -15,6 +15,7 @@ import { MongooseEventRepository } from './repositories/mongoose-event-repositor
 import { MongooseUserRepository } from './repositories/mongoose-user-repository.js';
 import { createAuthRouter } from './routes/auth-routes.js';
 import { createEventRouter } from './routes/event-routes.js';
+import { createBookingRouter } from './routes/booking-routes.js';
 import { healthRouter } from './routes/health-routes.js';
 import { AuthService } from './services/auth-service.js';
 import { BookingService } from './services/booking-service.js';
@@ -39,6 +40,7 @@ export function createApp(): Express {
   app.use('/health', healthRouter);
   app.use('/api/auth', createAuthRouter(authController));
   app.use('/api/events', createEventRouter(eventController, bookingController));
+  app.use('/api/bookings', createBookingRouter(bookingController));
   app.use(errorHandler);
 
   return app;

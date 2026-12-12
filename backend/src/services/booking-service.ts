@@ -1,4 +1,4 @@
-import type { Booking } from '../domain/booking.js';
+import type { Booking, BookingWithEvent } from '../domain/booking.js';
 import {
   EventAlreadyStartedError,
   InsufficientSeatsError,
@@ -29,5 +29,9 @@ export class BookingService {
       case 'INSUFFICIENT_SEATS':
         throw new InsufficientSeatsError();
     }
+  }
+
+  public async listForUser(userId: string): Promise<BookingWithEvent[]> {
+    return this.bookingRepository.findForUser(userId);
   }
 }
