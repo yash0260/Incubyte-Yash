@@ -27,6 +27,17 @@ describe("authentication UI", () => {
     ).toBeInTheDocument();
   });
 
+  it("toggles password visibility accessibly", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><AuthProvider><LoginPage /></AuthProvider></MemoryRouter>);
+
+    const password = screen.getByLabelText('Password');
+    expect(password).toHaveAttribute('type', 'password');
+    await user.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(password).toHaveAttribute('type', 'text');
+    expect(screen.getByRole('button', { name: 'Hide password' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it("redirects logged-out visitors from a protected route and remembers it", () => {
     function LoginLocation(): React.ReactElement {
       const location = useLocation();
