@@ -23,7 +23,12 @@ const booking = {
 
 describe("BookingCard cancellation availability", () => {
   it("uses singular ticket copy for one ticket", () => {
-    render(<BookingCard booking={{ ...booking, tickets: 1 }} onCancel={() => undefined} />);
+    render(
+      <BookingCard
+        booking={{ ...booking, tickets: 1 }}
+        onCancel={() => undefined}
+      />,
+    );
     expect(screen.getByText(/1 ticket ·/)).toBeInTheDocument();
     expect(screen.queryByText(/1 tickets ·/)).not.toBeInTheDocument();
   });
