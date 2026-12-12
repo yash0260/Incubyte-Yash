@@ -1,0 +1,19 @@
+import { render, screen } from '@testing-library/react';
+
+import { BookingCard } from './booking-card';
+
+const booking = { id: 'booking-1', tickets: 2, totalPricePaise: 25000, bookedAt: new Date().toISOString(), status: 'CONFIRMED' as const, cancelledAt: null, event: { id: 'event-1', eventCode: 'SHOW-1', name: 'Future Show', venue: 'Town Hall', category: 'CONCERT' as const, startsAt: new Date(Date.now() + 86_400_000).toISOString(), ticketPricePaise: 12500, seatsAvailable: 3 } };
+
+describe('BookingCard cancellation availability', () => {
+  it('shows cancel only for a confirmed booking before the event begins', () => {
+    render(<BookingCard booking={booking} onCancel={() => undefined} />);
+    expect(screen.getByRole('button', { name: 'Cancel booking' })).toBeEnabled();
+  });
+
+  it('hides cancellation for cancelled or started bookings', () => {
+    const { rerender } = render(<BookingCard booking={{ ...booking, status: 'CANCELLED', cancelledAt: new Date().toISOString() }} onCancel={() => undefined} />);
+    expect(screen.queryByRole('button', { name: 'Cancel booking' })).not.toBeInTheDocument();
+    rerender(<BookingCard booking={{ ...booking, event: { ...booking.event, startsAt: new Date(Date.now() - 1_000).toISOString() } }} onCancel={() => undefined} />);
+    expect(screen.queryByRole('button', { name: 'Cancel booking' })).not.toBeInTheDocument();
+  });
+});
