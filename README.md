@@ -17,6 +17,9 @@ An Event Ticket Booking System built as an Incubyte TDD kata. The project is bei
 - Search matches escaped user input as a case-insensitive substring. Search date and price boundaries are inclusive, and search can return historical events; only `GET /api/events` is restricted to upcoming events.
 - A request for more tickets than remain returns `400 INSUFFICIENT_SEATS`; requests that are syntactically invalid also return 400. Concurrent reservations use a MongoDB transaction and a conditional seat decrement, so they cannot oversell.
 - Events with confirmed bookings cannot be deleted. The API returns `409 EVENT_HAS_CONFIRMED_BOOKINGS` and retains the event, preserving the booking history.
+- Booking history includes both confirmed and cancelled bookings, newest first, together with current event details.
+- Cancellation returns `409 BOOKING_ALREADY_CANCELLED` for an already cancelled booking. The status transition and seat restoration share one MongoDB transaction, so concurrent cancellation attempts restore seats exactly once.
+- `npm run seed` requires all six `SEED_ADMIN_*` and `SEED_USER_*` values in the environment. It is deliberately rerunnable: it upserts two users and twelve events by email and event code.
 
 ## My AI Usage
 

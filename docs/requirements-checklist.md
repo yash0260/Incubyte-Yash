@@ -20,7 +20,7 @@ This checklist is the implementation definition of done. It is a faithful, testa
 - [x] Allow users to register.
 - [x] Allow users to log in.
 - [x] Secure applicable API endpoints with token-based authentication (for example, JWT).
-- [ ] Restrict admin-only operations to administrators.
+- [x] Restrict admin-only operations to administrators.
 
 ### Event API
 
@@ -39,12 +39,12 @@ This checklist is the implementation definition of done. It is a faithful, testa
 ### Booking API
 
 - [x] `POST /api/events/:id/book` books tickets for an event.
-- [ ] Accept the ticket quantity in the booking request body (for example, `{ "tickets": 2 }`).
+- [x] Accept the ticket quantity in the booking request body (for example, `{ "tickets": 2 }`).
 - [x] Decrease seats available by the successfully booked quantity.
-- [ ] `POST /api/events/:id/add-seats` adds seats to an event and is admin-only.
-- [ ] Accept the seat quantity in the add-seats request body (for example, `{ "seats": 50 }`).
-- [ ] `GET /api/bookings/me` returns the logged-in user's bookings.
-- [ ] `POST /api/bookings/:id/cancel` cancels a booking only for the user who made it.
+- [x] `POST /api/events/:id/add-seats` adds seats to an event and is admin-only.
+- [x] Accept the seat quantity in the add-seats request body (for example, `{ "seats": 50 }`).
+- [x] `GET /api/bookings/me` returns the logged-in user's bookings.
+- [x] `POST /api/bookings/:id/cancel` cancels a booking only for the user who made it.
 
 ### Booking business rules
 
@@ -56,11 +56,11 @@ This checklist is the implementation definition of done. It is a faithful, testa
 - [x] Persist every successful booking with its user, event, ticket count, total price, booking date and time, and status.
 - [x] Calculate total price from the ticket price at booking time multiplied by the ticket count.
 - [x] Mark a new successful booking as `confirmed`.
-- [ ] Permit cancellation only by the booking's owner.
-- [ ] Permit cancellation only before the event starts.
-- [ ] Mark a cancelled booking as `cancelled`.
-- [ ] Return a cancelled booking's tickets to the event's seats available.
-- [ ] Reject cancellation of a booking that has already been cancelled.
+- [x] Permit cancellation only by the booking's owner.
+- [x] Permit cancellation only before the event starts.
+- [x] Mark a cancelled booking as `cancelled`.
+- [x] Return a cancelled booking's tickets to the event's seats available.
+- [x] Reject cancellation of a booking that has already been cancelled.
 
 ## Frontend SPA
 
