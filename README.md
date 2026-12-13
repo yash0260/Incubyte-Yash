@@ -77,14 +77,54 @@ Render or Railway suits the API, MongoDB Atlas supports the required transaction
 
 ## My AI Usage
 
-### Tools used
+### Tools Used
 
-TODO: List every AI tool used for this assessment.
+- **OpenAI Codex (VS Code extension):** Used to assist with code implementation, writing tests, Docker configuration, seed scripts, README documentation, and screenshots.
 
-### How I used them
+### How I Used AI
 
-TODO: Describe how each listed tool was used, including the review and verification you performed.
+**Planning and Architecture**
+
+I analysed the assignment requirements and divided the development process into multiple phases. I chose the MERN stack with TypeScript, configured MongoDB as a replica set to support transactions, decided to store prices as integer paise to avoid floating-point precision issues, and adopted a layered architecture (routes → controllers → services → repositories).
+
+I prepared structured prompts for each development phase and provided them to Codex individually to maintain control over the implementation process.
+
+**Implementation with Codex**
+
+For each phase, I instructed Codex to follow the Test-Driven Development (TDD) approach:
+
+- Write a failing test and commit it with the `test:` prefix.
+- Implement the minimum code required to pass the test.
+- Commit the implementation with the `feat:` prefix.
+- Provide a summary of the implementation before proceeding to the next phase.
+
+Every AI-assisted commit includes a `Co-authored-by` trailer to maintain transparency.
+
+**My Review and Verification**
+
+After each phase, I:
+
+- Re-ran the tests from a clean environment using `docker compose down -v`, restarting the containers, and executing `npm test`.
+- Checked the Git commit history to ensure that `test:` commits preceded `feat:` commits.
+- Verified that no `.env` file containing sensitive credentials was tracked.
+- Reviewed the implementation against the assignment requirements.
+
+### Problems I Identified and Resolved
+
+- **MongoDB replica set configuration:** The MongoDB initialization hook could not properly initialize the replica set, and the node advertised a Docker-only hostname. I instructed Codex to resolve this using a separate initialization service and a localhost-advertised hostname.
+- **Environment configuration:** The backend failed to start because the `.env` file was missing, resulting in an "Unable to register" error in the UI. I identified the configuration issue and instructed Codex to implement proper environment variable loading.
+- **Empty dashboard:** I identified that the event endpoints required authentication and that seeded event dates needed to be relative to the current date. I instructed Codex to implement protected-route redirection and dynamic seed dates.
 
 ### Reflection
 
-TODO: Add your own reflection on how AI affected your workflow and decisions.
+Using AI significantly accelerated the development process, particularly in writing boilerplate code, generating test cases, configuring Docker, preparing documentation, and improving the user interface.
+
+However, AI assistance still required human judgement, especially when evaluating architectural decisions, atomic booking operations, transaction rollback, price snapshots, and event deletion behaviour when existing bookings were present.
+
+One important learning was that AI-generated code cannot be assumed to work correctly without verification. The MongoDB replica set configuration and environment variable issues demonstrated the importance of testing the application in a clean environment rather than relying solely on implementation summaries.
+
+The TDD approach helped maintain a structured development process. Keeping failing tests and successful implementations in separate commits made the development history easier to understand, review, and debug.
+
+Going forward, I would review each phase's code changes more thoroughly, write more focused prompts, and introduce additional production-level improvements such as pagination and API rate limiting.
+
+Overall, I used AI as a development assistant while maintaining responsibility for understanding the requirements, reviewing the implementation, validating functionality, and evaluating technical decisions.
