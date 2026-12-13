@@ -38,4 +38,24 @@ describe("EventCard booking availability", () => {
       screen.getByRole("button", { name: "Event started" }),
     ).toBeDisabled();
   });
+
+  it("calls out few remaining seats and an event that starts soon", () => {
+    render(
+      <EventCard
+        event={{
+          ...futureEvent,
+          seatsAvailable: 6,
+          startsAt: new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString(),
+        }}
+        onBook={() => undefined}
+      />,
+    );
+
+    expect(screen.getByText("Few seats left")).toBeInTheDocument();
+    expect(screen.getByText("Starts soon")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute(
+      "aria-label",
+      "6 seats remaining",
+    );
+  });
 });
