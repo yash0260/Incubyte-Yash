@@ -10,9 +10,11 @@ test("registration screen is available", async ({ page }) => {
     fullPage: true,
   });
   await page.setViewportSize({ width: 360, height: 800 });
-  await expect(page.locator("html")).toEvaluate(
-    (element) => element.scrollWidth <= window.innerWidth,
-  );
+  expect(
+    await page.locator("html").evaluate(
+      (element) => element.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
   await page.screenshot({
     path: "../docs/screenshots/register-mobile.png",
     fullPage: true,
@@ -29,9 +31,11 @@ test("login screen is available", async ({ page }) => {
     fullPage: true,
   });
   await page.setViewportSize({ width: 360, height: 800 });
-  await expect(page.locator("html")).toEvaluate(
-    (element) => element.scrollWidth <= window.innerWidth,
-  );
+  expect(
+    await page.locator("html").evaluate(
+      (element) => element.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
   await page.screenshot({
     path: "../docs/screenshots/login-mobile.png",
     fullPage: true,
