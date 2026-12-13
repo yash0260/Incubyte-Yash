@@ -7,6 +7,18 @@ import { EventCard } from "./event-card";
 import { EmptyEventsState } from "./empty-events-state";
 import { EventToolbar } from "./event-toolbar";
 import type { Category, Event } from "./types";
+
+export type EventSort = "soonest" | "price-asc" | "price-desc";
+
+export function sortEvents(events: Event[], sort: EventSort): Event[] {
+  return [...events].sort((left, right) => {
+    if (sort === "price-asc")
+      return left.ticketPricePaise - right.ticketPricePaise;
+    if (sort === "price-desc")
+      return right.ticketPricePaise - left.ticketPricePaise;
+    return +new Date(left.startsAt) - +new Date(right.startsAt);
+  });
+}
 const categories: Category[] = ["CONCERT", "CONFERENCE", "SPORTS", "THEATRE"];
 function queryFrom(params: URLSearchParams): string {
   const query = new URLSearchParams();
@@ -67,7 +79,9 @@ export function EventsDashboard(): React.ReactElement {
     setPending(next);
   };
   const clearFilters = () => setPending(new URLSearchParams());
-  const hasFilters = Array.from(params.keys()).length > 0;
+  const hasFilters = Array.from(params.keys()).some((key) => key !== "sort");
+  const sort = (params.get("sort") as EventSort | null) ?? "soonest";
+  const displayedEvents = useMemo(() => sortEvents(data, sort), [data, sort]);
   return (
     <main className="mx-auto max-w-6xl p-4 sm:p-6">
       <section className="mb-5 rounded-3xl bg-[linear-gradient(115deg,#18212f,#30435d)] px-6 py-6 text-white">
@@ -81,6 +95,8 @@ export function EventsDashboard(): React.ReactElement {
       <EventToolbar
         activeCategory={(pending.get("category") as Category | null) ?? ""}
         onCategoryChange={(category) => set("category", category)}
+        sort={sort}
+        onSortChange={(nextSort) => set("sort", nextSort)}
       />
       <div className="my-6 grid gap-3 rounded-2xl bg-sand/50 p-4 sm:grid-cols-3">
         <label>
@@ -166,7 +182,7 @@ export function EventsDashboard(): React.ReactElement {
         <EmptyEventsState filtered={hasFilters} onClear={clearFilters} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {data.map((event) => (
+          {displayedEvents.map((event) => (
             <EventCard
               key={event.id}
               event={event}

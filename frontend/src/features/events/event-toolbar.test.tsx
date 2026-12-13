@@ -9,7 +9,12 @@ describe("EventToolbar", () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter>
-        <EventToolbar activeCategory="" onCategoryChange={() => undefined} />
+        <EventToolbar
+          activeCategory=""
+          onCategoryChange={() => undefined}
+          sort="soonest"
+          onSortChange={() => undefined}
+        />
       </MemoryRouter>,
     );
     await user.click(screen.getByRole("button", { name: "Concert" }));

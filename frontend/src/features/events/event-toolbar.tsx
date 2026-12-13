@@ -13,27 +13,50 @@ const chips: Array<{ label: string; value: "" | Category }> = [
 export function EventToolbar({
   activeCategory,
   onCategoryChange,
+  sort,
+  onSortChange,
 }: {
   activeCategory: "" | Category;
   onCategoryChange: (category: "" | Category) => void;
+  sort: "soonest" | "price-asc" | "price-desc";
+  onSortChange: (sort: "soonest" | "price-asc" | "price-desc") => void;
 }): React.ReactElement {
   const [selected, setSelected] = useState(activeCategory);
   return (
     <div className="sticky top-0 z-10 -mx-4 border-y border-ink/10 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border">
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {chips.map((chip) => (
-          <button
-            key={chip.label}
-            aria-pressed={selected === chip.value}
-            onClick={() => {
-              setSelected(chip.value);
-              onCategoryChange(chip.value);
-            }}
-            className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-bold transition ${selected === chip.value ? "bg-ink text-white" : "bg-sand/60 text-ink hover:bg-sand"}`}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {chips.map((chip) => (
+            <button
+              key={chip.label}
+              aria-pressed={selected === chip.value}
+              onClick={() => {
+                setSelected(chip.value);
+                onCategoryChange(chip.value);
+              }}
+              className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-bold transition ${selected === chip.value ? "bg-ink text-white" : "bg-sand/60 text-ink hover:bg-sand"}`}
+            >
+              {chip.label}
+            </button>
+          ))}
+        </div>
+        <label className="flex shrink-0 items-center gap-2 text-xs font-bold uppercase tracking-wide text-ink/60">
+          Sort
+          <select
+            aria-label="Sort events"
+            value={sort}
+            onChange={(event) =>
+              onSortChange(
+                event.target.value as "soonest" | "price-asc" | "price-desc",
+              )
+            }
+            className="min-h-11 rounded-xl border border-ink/15 bg-white px-3 text-sm font-semibold normal-case text-ink outline-none focus:border-coral"
           >
-            {chip.label}
-          </button>
-        ))}
+            <option value="soonest">Soonest</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+          </select>
+        </label>
       </div>
     </div>
   );
