@@ -3,16 +3,19 @@ import type {
   InputHTMLAttributes,
   PropsWithChildren,
 } from "react";
-export function Button(
-  props: ButtonHTMLAttributes<HTMLButtonElement>,
-): React.ReactElement {
+import { forwardRef } from "react";
+export const Button = forwardRef<
+  HTMLButtonElement,
+  ButtonHTMLAttributes<HTMLButtonElement>
+>(function Button(props, ref): React.ReactElement {
   return (
     <button
+      ref={ref}
       {...props}
       className={`rounded-xl bg-coral px-4 py-2 font-semibold text-white transition hover:bg-coral-dark disabled:opacity-50 ${props.className ?? ""}`}
     />
   );
-}
+});
 export function Input(
   props: InputHTMLAttributes<HTMLInputElement>,
 ): React.ReactElement {

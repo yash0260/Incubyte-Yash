@@ -13,16 +13,18 @@ export function BookingsPage(): React.ReactElement {
     queryKey: ["bookings"],
     queryFn: () => apiRequest<Booking[]>("/bookings/me"),
   });
-  const cancel = async (id: string) => {
+  const cancel = async (id: string): Promise<boolean> => {
     try {
       await apiRequest(`/bookings/${id}/cancel`, { method: "POST" });
       await client.invalidateQueries({ queryKey: ["bookings", "events"] });
+      return true;
     } catch (caught) {
       setError(
         caught instanceof ApiError
           ? caught.message
           : "Unable to cancel booking.",
       );
+      return false;
     }
   };
   const now = new Date();
@@ -133,7 +135,7 @@ export function BookingsPage(): React.ReactElement {
               <BookingCard
                 key={booking.id}
                 booking={booking}
-                onCancel={() => void cancel(booking.id)}
+                onCancel={() => cancel(booking.id)}
               />
             ))}
           </div>
