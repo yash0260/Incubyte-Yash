@@ -79,15 +79,12 @@ Render or Railway suits the API, MongoDB Atlas supports the required transaction
 
 ### Tools used
 
-- OpenAI Codex
-- ChatGPT
+TODO: List every AI tool used for this assessment.
 
 ### How I used them
 
-- I used OpenAI Codex as a pair-programming assistant while building the project. It helped me break the assessment into small TDD steps, draft tests before implementation, generate implementation candidates, review TypeScript errors, and run the backend and frontend quality checks.
-- I used it to help structure the application around routes, controllers, services, and repositories; to create the React UI and component tests; and to prepare documentation such as the requirements checklist and local setup instructions.
-- I used ChatGPT to discuss requirements, clarify trade-offs, and refine the user experience. The final decisions, code review, test execution, and acceptance of changes remained my responsibility.
+TODO: Describe how each listed tool was used, including the review and verification you performed.
 
 ### Reflection
 
-AI made the iteration cycle faster, especially for repetitive test setup, TypeScript wiring, and documenting decisions. It was most useful as a collaborative starting point rather than an authority: generated code still needed review against the assessment, verification with the real MongoDB integration suite, and adjustment when the UI or tests exposed a problem. Keeping small red-green commits made it easier to understand what each generated change did and to retain control of the implementation.
+TODO: Add your own reflection on how AI affected your workflow and decisions.
