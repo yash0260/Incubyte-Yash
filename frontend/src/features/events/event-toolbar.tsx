@@ -66,10 +66,7 @@ export function EventToolbar({
               value={sort}
               onChange={(event) =>
                 onSortChange(
-                  event.target.value as
-                    | "soonest"
-                    | "price-asc"
-                    | "price-desc",
+                  event.target.value as "soonest" | "price-asc" | "price-desc",
                 )
               }
               className="min-h-11 rounded-xl border border-ink/15 bg-white px-3 text-sm font-semibold normal-case text-ink outline-none focus:border-coral"

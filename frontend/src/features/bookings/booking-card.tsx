@@ -63,7 +63,11 @@ export function BookingCard({
   return (
     <Card
       className={`overflow-hidden p-0 ${
-        booking.status === "CANCELLED" ? "bg-mist/60" : past ? "bg-white/80" : ""
+        booking.status === "CANCELLED"
+          ? "bg-mist/60"
+          : past
+            ? "bg-white/80"
+            : ""
       }`}
     >
       <div
@@ -98,7 +102,8 @@ export function BookingCard({
             {new Intl.DateTimeFormat(undefined, {
               dateStyle: "medium",
               timeStyle: "short",
-            }).format(new Date(booking.bookedAt))} · Ref: {bookingReference}
+            }).format(new Date(booking.bookedAt))}{" "}
+            · Ref: {bookingReference}
           </p>
           <span className="sr-only">Ref: {bookingReference}</span>
         </div>

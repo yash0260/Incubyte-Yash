@@ -68,9 +68,7 @@ export function Modal({
     const previousActiveElement = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     const focusFirstElement = (): void => {
-      dialogRef.current
-        ?.querySelector<HTMLElement>(focusableSelector)
-        ?.focus();
+      dialogRef.current?.querySelector<HTMLElement>(focusableSelector)?.focus();
     };
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key === "Escape") {

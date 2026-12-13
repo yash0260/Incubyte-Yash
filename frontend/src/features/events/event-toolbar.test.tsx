@@ -14,11 +14,11 @@ describe("EventToolbar", () => {
           onCategoryChange={() => undefined}
           sort="soonest"
           onSortChange={() => undefined}
-        searchTerm=""
-        onSearchChange={() => undefined}
-        filtersOpen={false}
-        onFiltersToggle={() => undefined}
-        activeFilterCount={0}
+          searchTerm=""
+          onSearchChange={() => undefined}
+          filtersOpen={false}
+          onFiltersToggle={() => undefined}
+          activeFilterCount={0}
         />
       </MemoryRouter>,
     );

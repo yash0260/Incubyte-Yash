@@ -14,7 +14,9 @@ describe("Modal", () => {
       </Modal>,
     );
 
-    expect(screen.getByRole("dialog", { name: "Book your tickets" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "Book your tickets" }),
+    ).toBeInTheDocument();
     await user.keyboard("{Escape}");
     expect(onClose).toHaveBeenCalledOnce();
   });

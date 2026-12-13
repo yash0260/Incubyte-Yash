@@ -26,7 +26,11 @@ function relativeStart(startsAt: string): string {
 
 function PinIcon(): React.ReactElement {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current stroke-2">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="h-4 w-4 fill-none stroke-current stroke-2"
+    >
       <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
       <circle cx="12" cy="10" r="2.5" />
     </svg>
@@ -35,7 +39,11 @@ function PinIcon(): React.ReactElement {
 
 function CalendarIcon(): React.ReactElement {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current stroke-2">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="h-4 w-4 fill-none stroke-current stroke-2"
+    >
       <rect x="3" y="5" width="18" height="16" rx="2" />
       <path d="M7 3v4M17 3v4M3 10h18" />
     </svg>
@@ -118,7 +126,11 @@ export function EventCard({
           >
             <div
               className={`h-full rounded-full ${
-                soldOut ? "bg-ink/25" : fewSeats ? "bg-amber-500" : category.accent
+                soldOut
+                  ? "bg-ink/25"
+                  : fewSeats
+                    ? "bg-amber-500"
+                    : category.accent
               }`}
               style={{
                 width: `${Math.min(100, Math.max(8, event.seatsAvailable * 5))}%`,

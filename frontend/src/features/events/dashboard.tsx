@@ -124,60 +124,60 @@ export function EventsDashboard(): React.ReactElement {
           aria-label="Secondary event filters"
           className="my-4 grid gap-3 rounded-2xl border border-ink/10 bg-sand/50 p-4 sm:grid-cols-3"
         >
-        <label>
-          Event name
-          <Input
-            aria-label="Event name"
-            placeholder="Event name"
-            defaultValue={params.get("name") ?? ""}
-            onChange={(e) => set("name", e.target.value)}
-          />
-        </label>
-        <label>
-          Venue
-          <Input
-            aria-label="Venue"
-            placeholder="Venue"
-            defaultValue={params.get("venue") ?? ""}
-            onChange={(e) => set("venue", e.target.value)}
-          />
-        </label>
-        <label>
-          From date
-          <Input
-            aria-label="From date"
-            placeholder="From date"
-            type="date"
-            onChange={(e) => set("from", e.target.value)}
-          />
-        </label>
-        <label>
-          To date
-          <Input
-            aria-label="To date"
-            placeholder="To date"
-            type="date"
-            onChange={(e) => set("to", e.target.value)}
-          />
-        </label>
-        <label>
-          Min price (₹)
-          <Input
-            aria-label="Min price (₹)"
-            placeholder="Min price (₹)"
-            type="number"
-            onChange={(e) => set("minPrice", e.target.value)}
-          />
-        </label>
-        <label>
-          Max price (₹)
-          <Input
-            aria-label="Max price (₹)"
-            placeholder="Max price (₹)"
-            type="number"
-            onChange={(e) => set("maxPrice", e.target.value)}
-          />
-        </label>
+          <label>
+            Event name
+            <Input
+              aria-label="Event name"
+              placeholder="Event name"
+              defaultValue={params.get("name") ?? ""}
+              onChange={(e) => set("name", e.target.value)}
+            />
+          </label>
+          <label>
+            Venue
+            <Input
+              aria-label="Venue"
+              placeholder="Venue"
+              defaultValue={params.get("venue") ?? ""}
+              onChange={(e) => set("venue", e.target.value)}
+            />
+          </label>
+          <label>
+            From date
+            <Input
+              aria-label="From date"
+              placeholder="From date"
+              type="date"
+              onChange={(e) => set("from", e.target.value)}
+            />
+          </label>
+          <label>
+            To date
+            <Input
+              aria-label="To date"
+              placeholder="To date"
+              type="date"
+              onChange={(e) => set("to", e.target.value)}
+            />
+          </label>
+          <label>
+            Min price (₹)
+            <Input
+              aria-label="Min price (₹)"
+              placeholder="Min price (₹)"
+              type="number"
+              onChange={(e) => set("minPrice", e.target.value)}
+            />
+          </label>
+          <label>
+            Max price (₹)
+            <Input
+              aria-label="Max price (₹)"
+              placeholder="Max price (₹)"
+              type="number"
+              onChange={(e) => set("maxPrice", e.target.value)}
+            />
+          </label>
         </section>
       )}
       {error && <Toast>{error}</Toast>}
