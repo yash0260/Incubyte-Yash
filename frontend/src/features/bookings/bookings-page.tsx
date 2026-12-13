@@ -105,15 +105,17 @@ export function BookingsPage(): React.ReactElement {
             </div>
           </div>
         </header>
-        <div className="mt-6">
-          <BookingTabs
-            counts={{
-              upcoming: groups.upcoming.length,
-              past: groups.past.length,
-              cancelled: groups.cancelled.length,
-            }}
-          />
-        </div>
+        {!isLoading && (
+          <div className="mt-6">
+            <BookingTabs
+              counts={{
+                upcoming: groups.upcoming.length,
+                past: groups.past.length,
+                cancelled: groups.cancelled.length,
+              }}
+            />
+          </div>
+        )}
         {error && <Toast>{error}</Toast>}
         {isLoading ? (
           <p className="animate-pulse">Loading bookings…</p>
