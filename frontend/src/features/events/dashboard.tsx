@@ -23,7 +23,7 @@ const categories: Category[] = ["CONCERT", "CONFERENCE", "SPORTS", "THEATRE"];
 function queryFrom(params: URLSearchParams): string {
   const query = new URLSearchParams();
   params.forEach((value, key) => {
-    if (value !== "")
+    if (value !== "" && key !== "sort")
       query.set(
         key,
         ["minPrice", "maxPrice"].includes(key)
