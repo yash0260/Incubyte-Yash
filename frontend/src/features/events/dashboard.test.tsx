@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { server } from "../../test/server";
@@ -32,7 +32,9 @@ const events = [
 ] as const;
 
 function renderDashboard(path = "/"): ReturnType<typeof render> {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[path]}>
@@ -102,11 +104,15 @@ describe("EventsDashboard", () => {
     await screen.findByText("Concert first");
     await user.clear(screen.getByLabelText("Min price (₹)"));
     await user.type(screen.getByLabelText("Min price (₹)"), "499");
-    await waitFor(() => expect(screen.getByText("Concert first")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText("Concert first")).toBeInTheDocument(),
+    );
     await user.click(screen.getAllByRole("button", { name: "Book" })[0]!);
     await user.click(screen.getByRole("button", { name: "Increase tickets" }));
     expect(screen.getByRole("dialog")).toHaveTextContent("₹998.00");
-    expect(screen.getByRole("button", { name: "Increase tickets" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Increase tickets" }),
+    ).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Confirm booking" }));
 
     await waitFor(() => expect(bookedPayload).toEqual({ tickets: 2 }));
@@ -124,6 +130,8 @@ describe("EventsDashboard", () => {
     );
     renderDashboard();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Try again later.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Try again later.",
+    );
   });
 });

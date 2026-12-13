@@ -19,8 +19,14 @@ const event = {
 } as const;
 
 function renderPage(): void {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(<QueryClientProvider client={client}><AdminEventsPage /></QueryClientProvider>);
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <AdminEventsPage />
+    </QueryClientProvider>,
+  );
 }
 
 describe("AdminEventsPage", () => {
@@ -29,24 +35,43 @@ describe("AdminEventsPage", () => {
     const payloads: unknown[] = [];
     server.use(
       http.get("/api/events/search", () => HttpResponse.json([event])),
-      http.post("/api/events", async ({ request }) => { payloads.push(await request.json()); return HttpResponse.json(event, { status: 201 }); }),
-      http.post("/api/events/event-1/add-seats", async ({ request }) => { payloads.push(await request.json()); return HttpResponse.json(event); }),
+      http.post("/api/events", async ({ request }) => {
+        payloads.push(await request.json());
+        return HttpResponse.json(event, { status: 201 });
+      }),
+      http.post("/api/events/event-1/add-seats", async ({ request }) => {
+        payloads.push(await request.json());
+        return HttpResponse.json(event);
+      }),
     );
     renderPage();
     expect(await screen.findByText(/Managed event/)).toBeInTheDocument();
 
-    const create = screen.getByRole("button", { name: "Create event" }).closest("form")!;
+    const create = screen
+      .getByRole("button", { name: "Create event" })
+      .closest("form")!;
     await user.type(within(create).getByLabelText("Event code"), "NEW-1");
     await user.type(within(create).getByLabelText("Name"), "New event");
     await user.type(within(create).getByLabelText("Venue"), "Hall");
-    await user.type(within(create).getByLabelText("Starts at"), "2027-06-10T18:00");
+    await user.type(
+      within(create).getByLabelText("Starts at"),
+      "2027-06-10T18:00",
+    );
     await user.type(within(create).getByLabelText("Price (₹)"), "199.99");
     await user.type(within(create).getByLabelText("Seats"), "10");
-    await user.click(within(create).getByRole("button", { name: "Create event" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Event created.");
-    expect(payloads[0]).toEqual(expect.objectContaining({ ticketPricePaise: 19999, seatsAvailable: 10 }));
+    await user.click(
+      within(create).getByRole("button", { name: "Create event" }),
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Event created.",
+    );
+    expect(payloads[0]).toEqual(
+      expect.objectContaining({ ticketPricePaise: 19999, seatsAvailable: 10 }),
+    );
 
-    const add = screen.getByRole("button", { name: "Add seats" }).closest("form")!;
+    const add = screen
+      .getByRole("button", { name: "Add seats" })
+      .closest("form")!;
     await user.type(within(add).getByLabelText("Event ID"), "event-1");
     await user.type(within(add).getByLabelText("Seats to add"), "3");
     await user.click(within(add).getByRole("button", { name: "Add seats" }));
@@ -58,14 +83,33 @@ describe("AdminEventsPage", () => {
     const user = userEvent.setup();
     server.use(
       http.get("/api/events/search", () => HttpResponse.json([event])),
-      http.delete("/api/events/event-1", () => HttpResponse.json({ error: { code: "EVENT_HAS_CONFIRMED_BOOKINGS", message: "Event has confirmed bookings." } }, { status: 409 })),
+      http.delete("/api/events/event-1", () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: "EVENT_HAS_CONFIRMED_BOOKINGS",
+              message: "Event has confirmed bookings.",
+            },
+          },
+          { status: 409 },
+        ),
+      ),
     );
     renderPage();
     await screen.findByText(/Managed event/);
-    const form = screen.getByRole("button", { name: "Delete event" }).closest("form")!;
-    await user.type(within(form).getByLabelText("Event ID to delete"), "event-1");
-    await user.click(within(form).getByRole("button", { name: "Delete event" }));
+    const form = screen
+      .getByRole("button", { name: "Delete event" })
+      .closest("form")!;
+    await user.type(
+      within(form).getByLabelText("Event ID to delete"),
+      "event-1",
+    );
+    await user.click(
+      within(form).getByRole("button", { name: "Delete event" }),
+    );
     await user.click(screen.getByRole("button", { name: "Confirm delete" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Event has confirmed bookings.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Event has confirmed bookings.",
+    );
   });
 });

@@ -27,7 +27,7 @@ describe("apiRequest", () => {
   });
 
   it("preserves server error codes and invokes the unauthorized handler", async () => {
-    const { ApiError, apiRequest, onUnauthorized } = await import("./api");
+    const { apiRequest, onUnauthorized } = await import("./api");
     const onExpired = vi.fn();
     onUnauthorized(onExpired);
     server.use(
@@ -39,7 +39,7 @@ describe("apiRequest", () => {
       ),
     );
 
-    await expect(apiRequest("/private")).rejects.toMatchObject<ApiError>({
+    await expect(apiRequest("/private")).rejects.toMatchObject({
       code: "TOKEN_EXPIRED",
       message: "Session expired.",
       status: 401,

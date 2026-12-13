@@ -13,15 +13,35 @@ describe("App routes", () => {
   });
 
   it("redirects a logged-out dashboard visit to sign in", async () => {
-    render(<BrowserRouter><App /></BrowserRouter>);
-    expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+    render(
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>,
+    );
+    expect(
+      await screen.findByRole("heading", { name: "Welcome back" }),
+    ).toBeInTheDocument();
   });
 
   it("shows role-aware navigation for a signed-in administrator", async () => {
     localStorage.setItem("seatwise-token", "token");
-    localStorage.setItem("seatwise-user", JSON.stringify({ id: "admin", name: "Admin", email: "admin@example.com", role: "ADMIN" }));
+    localStorage.setItem(
+      "seatwise-user",
+      JSON.stringify({
+        id: "admin",
+        name: "Admin",
+        email: "admin@example.com",
+        role: "ADMIN",
+      }),
+    );
     server.use(http.get("/api/events", () => HttpResponse.json([])));
-    render(<BrowserRouter><App /></BrowserRouter>);
-    expect(await screen.findByRole("link", { name: "Manage events" })).toHaveAttribute("href", "/admin/events");
+    render(
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>,
+    );
+    expect(
+      await screen.findByRole("link", { name: "Manage events" }),
+    ).toHaveAttribute("href", "/admin/events");
   });
 });

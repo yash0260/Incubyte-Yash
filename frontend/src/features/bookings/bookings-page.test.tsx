@@ -15,12 +15,31 @@ const upcoming = {
   bookedAt: "2027-01-01T10:00:00.000Z",
   status: "CONFIRMED",
   cancelledAt: null,
-  event: { id: "event-1", eventCode: "E1", name: "Future event", venue: "Arena", category: "CONCERT", startsAt: "2027-12-01T10:00:00.000Z", ticketPricePaise: 49900, seatsAvailable: 8 },
+  event: {
+    id: "event-1",
+    eventCode: "E1",
+    name: "Future event",
+    venue: "Arena",
+    category: "CONCERT",
+    startsAt: "2027-12-01T10:00:00.000Z",
+    ticketPricePaise: 49900,
+    seatsAvailable: 8,
+  },
 } as const;
 
 function renderPage(path = "/bookings"): void {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[path]}><Routes><Route path="/bookings" element={<BookingsPage />} /></Routes></MemoryRouter></QueryClientProvider>);
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/bookings" element={<BookingsPage />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
 }
 
 describe("BookingsPage", () => {
@@ -28,8 +47,19 @@ describe("BookingsPage", () => {
     const user = userEvent.setup();
     let cancelled = false;
     server.use(
-      http.get("/api/bookings/me", () => HttpResponse.json([{ ...upcoming, status: cancelled ? "CANCELLED" : "CONFIRMED", cancelledAt: cancelled ? "2027-01-02T10:00:00.000Z" : null }])),
-      http.post("/api/bookings/booking-123456/cancel", () => { cancelled = true; return HttpResponse.json({ ...upcoming, status: "CANCELLED" }); }),
+      http.get("/api/bookings/me", () =>
+        HttpResponse.json([
+          {
+            ...upcoming,
+            status: cancelled ? "CANCELLED" : "CONFIRMED",
+            cancelledAt: cancelled ? "2027-01-02T10:00:00.000Z" : null,
+          },
+        ]),
+      ),
+      http.post("/api/bookings/booking-123456/cancel", () => {
+        cancelled = true;
+        return HttpResponse.json({ ...upcoming, status: "CANCELLED" });
+      }),
     );
     renderPage();
 
