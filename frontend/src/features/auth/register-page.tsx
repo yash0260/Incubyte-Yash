@@ -82,10 +82,11 @@ export function RegisterPage(): React.ReactElement {
               {form.formState.errors.email.message}
             </p>
           )}
-          <label>
-            Password
+          <div>
+            <label htmlFor="register-password">Password</label>
             <div className="relative">
               <Input
+                id="register-password"
                 type={showPassword ? "text" : "password"}
                 aria-invalid={Boolean(form.formState.errors.password)}
                 aria-describedby={
@@ -103,7 +104,7 @@ export function RegisterPage(): React.ReactElement {
                 {showPassword ? "Hide" : "Show"}
               </button>
             </div>
-          </label>
+          </div>
           {form.formState.errors.password && (
             <p id="password-error" className="text-sm text-red-700">
               {form.formState.errors.password.message}

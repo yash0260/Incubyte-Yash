@@ -16,7 +16,10 @@ export function BookingsPage(): React.ReactElement {
   const cancel = async (id: string): Promise<boolean> => {
     try {
       await apiRequest(`/bookings/${id}/cancel`, { method: "POST" });
-      await client.invalidateQueries({ queryKey: ["bookings", "events"] });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ["bookings"] }),
+        client.invalidateQueries({ queryKey: ["events"] }),
+      ]);
       return true;
     } catch (caught) {
       setError(

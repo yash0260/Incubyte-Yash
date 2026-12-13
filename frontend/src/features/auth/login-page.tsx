@@ -63,10 +63,11 @@ export function LoginPage(): React.ReactElement {
           {errors.email && (
             <p className="text-sm text-red-700">{errors.email.message}</p>
           )}
-          <label>
-            Password
+          <div>
+            <label htmlFor="login-password">Password</label>
             <div className="relative">
               <Input
+                id="login-password"
                 type={showPassword ? "text" : "password"}
                 {...register("password")}
               />
@@ -80,7 +81,7 @@ export function LoginPage(): React.ReactElement {
                 {showPassword ? "Hide" : "Show"}
               </button>
             </div>
-          </label>
+          </div>
           {errors.password && (
             <p className="text-sm text-red-700">{errors.password.message}</p>
           )}
