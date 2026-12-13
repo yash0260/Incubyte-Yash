@@ -35,6 +35,13 @@ describe("BookingCard cancellation availability", () => {
     expect(screen.queryByText(/1 tickets ·/)).not.toBeInTheDocument();
   });
 
+  it("shows the event venue and a short booking reference", () => {
+    render(<BookingCard booking={booking} onCancel={() => undefined} />);
+
+    expect(screen.getByText("Town Hall")).toBeInTheDocument();
+    expect(screen.getByText("Ref: KING-1")).toBeInTheDocument();
+  });
+
   it("shows cancel only for a confirmed booking before the event begins", () => {
     render(<BookingCard booking={booking} onCancel={() => undefined} />);
     expect(
