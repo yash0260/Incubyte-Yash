@@ -182,7 +182,7 @@ export function AdminEventsPage(): React.ReactElement {
         )}
       </section>
       {editing && (
-        <Modal>
+        <Modal title={`Edit ${editing.name}`} onClose={() => setEditing(null)}>
           <h2 className="mb-4 text-xl font-bold">Edit {editing.name}</h2>
           <EditEventForm event={editing} onSave={saveEdit} />
           <button className="mt-3" onClick={() => setEditing(null)}>
@@ -191,7 +191,7 @@ export function AdminEventsPage(): React.ReactElement {
         </Modal>
       )}
       {confirm && (
-        <Modal>
+        <Modal title="Delete event" onClose={() => setConfirm(null)}>
           <h2 className="text-xl font-bold">Delete event?</h2>
           <p>This cannot be undone.</p>
           <Button onClick={() => void remove()}>Confirm delete</Button>

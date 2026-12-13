@@ -181,7 +181,10 @@ export function EventsDashboard(): React.ReactElement {
         </div>
       )}
       {selected && (
-        <Modal>
+        <Modal
+          title={`Book tickets for ${selected.name}`}
+          onClose={() => setSelected(null)}
+        >
           <h2 className="text-xl font-bold">Book {selected.name}</h2>
           <div className="my-4 flex items-center gap-3">
             <Button

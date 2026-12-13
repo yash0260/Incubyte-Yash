@@ -1,9 +1,10 @@
 import type {
   ButtonHTMLAttributes,
+  ComponentPropsWithoutRef,
   InputHTMLAttributes,
   PropsWithChildren,
 } from "react";
-import { forwardRef } from "react";
+import { forwardRef, useEffect, useId, useRef } from "react";
 export const Button = forwardRef<
   HTMLButtonElement,
   ButtonHTMLAttributes<HTMLButtonElement>
@@ -26,9 +27,16 @@ export function Input(
     />
   );
 }
-export function Card({ children }: PropsWithChildren): React.ReactElement {
+export function Card({
+  children,
+  className = "",
+  ...props
+}: PropsWithChildren<ComponentPropsWithoutRef<"section">>): React.ReactElement {
   return (
-    <section className="rounded-2xl border border-ink/10 bg-white p-6 shadow-sm">
+    <section
+      {...props}
+      className={`rounded-2xl border border-ink/10 bg-white p-6 shadow-sm ${className}`}
+    >
       {children}
     </section>
   );
@@ -40,13 +48,84 @@ export function Badge({ children }: PropsWithChildren): React.ReactElement {
     </span>
   );
 }
-export function Modal({ children }: PropsWithChildren): React.ReactElement {
+type ModalProps = PropsWithChildren<{
+  title: string;
+  onClose: () => void;
+}>;
+
+const focusableSelector =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+export function Modal({
+  children,
+  title,
+  onClose,
+}: ModalProps): React.ReactElement {
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const previousActiveElement = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    const focusFirstElement = (): void => {
+      dialogRef.current
+        ?.querySelector<HTMLElement>(focusableSelector)
+        ?.focus();
+    };
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const elements = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(focusableSelector),
+      );
+      if (elements.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+    focusFirstElement();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+      previousActiveElement?.focus();
+    };
+  }, [onClose]);
+
   return (
     <div
+      ref={dialogRef}
       role="dialog"
-      className="fixed inset-0 grid place-items-center bg-ink/30 p-4"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      className="fixed inset-0 z-50 grid place-items-center bg-ink/50 p-4 backdrop-blur-sm"
+      onMouseDown={onClose}
     >
-      <Card>{children}</Card>
+      <Card
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <h2 id={titleId} className="sr-only">
+          {title}
+        </h2>
+        {children}
+      </Card>
     </div>
   );
 }
