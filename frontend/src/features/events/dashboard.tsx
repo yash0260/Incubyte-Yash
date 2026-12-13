@@ -38,16 +38,26 @@ export function EventsDashboard(): React.ReactElement {
   const [selected, setSelected] = useState<Event | null>(null);
   const [tickets, setTickets] = useState(1);
   const [error, setError] = useState<string | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const client = useQueryClient();
   useEffect(() => {
     const timer = setTimeout(() => setParams(pending), 350);
     return () => clearTimeout(timer);
   }, [pending, setParams]);
+  useEffect(() => {
+    if (!filtersOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFiltersOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [filtersOpen]);
   const search = useMemo(() => queryFrom(params), [params]);
   const {
     data = [],
     isLoading,
     error: queryError,
+    refetch,
   } = useQuery({
     queryKey: ["events", search],
     queryFn: () =>
@@ -77,13 +87,19 @@ export function EventsDashboard(): React.ReactElement {
     }
     setPending(next);
   };
-  const clearFilters = () => setPending(new URLSearchParams());
+  const clearFilters = () => {
+    setPending(new URLSearchParams());
+    setFiltersOpen(false);
+  };
   const hasFilters = Array.from(params.keys()).some((key) => key !== "sort");
+  const activeFilterCount = Array.from(params.keys()).filter(
+    (key) => key !== "sort" && key !== "name",
+  ).length;
   const sort = (params.get("sort") as EventSort | null) ?? "soonest";
   const displayedEvents = useMemo(() => sortEvents(data, sort), [data, sort]);
   return (
-    <main className="mx-auto max-w-6xl p-4 sm:p-6">
-      <section className="mb-5 rounded-3xl bg-[linear-gradient(115deg,#18212f,#30435d)] px-6 py-6 text-white">
+    <main className="mx-auto max-w-7xl p-4 sm:p-6">
+      <section className="mb-5 rounded-3xl bg-[linear-gradient(115deg,#18212f,#30435d)] px-6 py-6 text-white shadow-lg sm:px-8">
         <p className="text-sm font-bold uppercase tracking-[.2em] text-sand">
           Seatwise picks
         </p>
@@ -96,8 +112,18 @@ export function EventsDashboard(): React.ReactElement {
         onCategoryChange={(category) => set("category", category)}
         sort={sort}
         onSortChange={(nextSort) => set("sort", nextSort)}
+        searchTerm={pending.get("name") ?? ""}
+        onSearchChange={(name) => set("name", name)}
+        filtersOpen={filtersOpen}
+        onFiltersToggle={() => setFiltersOpen((open) => !open)}
+        activeFilterCount={activeFilterCount}
       />
-      <div className="my-6 grid gap-3 rounded-2xl bg-sand/50 p-4 sm:grid-cols-3">
+      {filtersOpen && (
+        <section
+          id="event-secondary-filters"
+          aria-label="Secondary event filters"
+          className="my-4 grid gap-3 rounded-2xl border border-ink/10 bg-sand/50 p-4 sm:grid-cols-3"
+        >
         <label>
           Event name
           <Input
@@ -152,14 +178,20 @@ export function EventsDashboard(): React.ReactElement {
             onChange={(e) => set("maxPrice", e.target.value)}
           />
         </label>
-      </div>
+        </section>
+      )}
       {error && <Toast>{error}</Toast>}
       {queryError ? (
-        <Toast>
-          {queryError instanceof ApiError
-            ? queryError.message
-            : "Unable to load events."}
-        </Toast>
+        <div className="mt-6 rounded-2xl bg-white p-6 text-center shadow-sm">
+          <Toast>
+            {queryError instanceof ApiError
+              ? queryError.message
+              : "Unable to load events."}
+          </Toast>
+          <Button className="mt-4" onClick={() => void refetch()}>
+            Retry
+          </Button>
+        </div>
       ) : isLoading ? (
         <p aria-label="Loading events" className="animate-pulse">
           Loading events…

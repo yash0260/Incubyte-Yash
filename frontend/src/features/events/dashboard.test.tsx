@@ -115,6 +115,7 @@ describe("EventsDashboard", () => {
     renderDashboard();
 
     await screen.findByText("Concert first");
+    await user.click(screen.getByRole("button", { name: /filters/i }));
     await user.clear(screen.getByLabelText("Min price (₹)"));
     await user.type(screen.getByLabelText("Min price (₹)"), "499");
     await waitFor(() =>
