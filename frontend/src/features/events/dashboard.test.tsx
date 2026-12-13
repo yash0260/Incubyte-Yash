@@ -85,6 +85,19 @@ describe("EventsDashboard", () => {
     });
   });
 
+  it("keeps secondary filters in a closed panel until the user opens it", async () => {
+    const user = userEvent.setup();
+    server.use(http.get("/api/events", () => HttpResponse.json(events)));
+    renderDashboard();
+
+    await screen.findByText("Concert first");
+    expect(screen.queryByLabelText("Venue")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /filters/i }));
+    expect(screen.getByLabelText("Venue")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByLabelText("Venue")).not.toBeInTheDocument();
+  });
+
   it("converts rupees to paise, limits the ticket stepper, and posts a booking", async () => {
     const user = userEvent.setup();
     let bookedPayload: unknown;
