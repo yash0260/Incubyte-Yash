@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button, Input, Modal, Toast } from "../../components/ui";
+import { Button, Card, Input, Modal, Toast } from "../../components/ui";
 import { ApiError, apiRequest } from "../../lib/api";
 import type { Category } from "../events/types";
 import type { Event } from "../events/types";
@@ -78,16 +78,29 @@ export function AdminEventsPage(): React.ReactElement {
     await queryClient.invalidateQueries({ queryKey: ["events"] });
   };
   return (
-    <main className="mx-auto max-w-3xl p-4 sm:p-6">
-      <h1 className="text-4xl font-black">Manage events</h1>
+    <main className="mx-auto max-w-6xl p-4 sm:p-8">
+      <header className="mb-8 rounded-3xl bg-[linear-gradient(115deg,#18212f,#30435d)] px-6 py-7 text-white shadow-lg">
+        <p className="text-sm font-bold uppercase tracking-[.2em] text-sand">
+          Admin workspace
+        </p>
+        <h1 className="mt-1 text-4xl font-black">Manage events</h1>
+        <p className="mt-2 text-white/70">
+          Keep the calendar, availability, and event details ready for guests.
+        </p>
+      </header>
       {message && <Toast>{message}</Toast>}
-      <form
-        className="mt-6 grid gap-3 sm:grid-cols-2"
+      <Card className="mt-6">
+        <h2 className="text-xl font-black">Create an event</h2>
+        <p className="mt-1 text-sm text-ink/60">
+          Prices are entered in rupees and safely stored as paise.
+        </p>
+        <form
+        className="mt-5 grid gap-3 sm:grid-cols-2"
         onSubmit={(e) => {
           e.preventDefault();
           void submit(e.currentTarget);
         }}
-      >
+        >
         <label>
           Event code
           <Input name="eventCode" required />
@@ -120,9 +133,11 @@ export function AdminEventsPage(): React.ReactElement {
           Seats
           <Input name="seats" type="number" min="0" step="1" required />
         </label>
-        <Button type="submit">Create event</Button>
-      </form>
-      <section className="mt-10">
+          <Button type="submit" className="sm:w-fit">Create event</Button>
+        </form>
+      </Card>
+      <section className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <Card>
         <h2 className="text-xl font-bold">Event actions</h2>
         <p className="text-sm text-ink/70">
           Add seats or delete by event ID. A failed deletion shows the
@@ -146,7 +161,7 @@ export function AdminEventsPage(): React.ReactElement {
           <Button type="submit">Add seats</Button>
         </form>
         <form
-          className="mt-4 flex gap-3"
+          className="mt-4 flex flex-col gap-3 sm:flex-row"
           onSubmit={(e) => {
             e.preventDefault();
             setConfirm(String(new FormData(e.currentTarget).get("eventId")));
@@ -156,30 +171,33 @@ export function AdminEventsPage(): React.ReactElement {
             Event ID to delete
             <Input name="eventId" required />
           </label>
-          <Button type="submit" className="bg-red-700 hover:bg-red-800">
+          <Button type="submit" className="bg-red-700 hover:bg-red-800 sm:self-end">
             Delete event
           </Button>
         </form>
-      </section>
-      <section className="mt-10">
+        </Card>
+      <Card>
         <h2 className="text-xl font-bold">All events</h2>
         {isLoading ? (
           <p className="animate-pulse">Loading events…</p>
         ) : (
-          <div className="mt-3 space-y-2">
+          <div className="mt-4 space-y-3">
             {events.map((event) => (
               <div
                 key={event.id}
-                className="flex items-center justify-between rounded-xl bg-white p-3"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-mist/60 p-4"
               >
                 <span>
                   {event.name} · {event.eventCode}
                 </span>
-                <Button onClick={() => setEditing(event)}>Edit</Button>
+                <Button className="shrink-0" onClick={() => setEditing(event)}>
+                  Edit
+                </Button>
               </div>
             ))}
           </div>
         )}
+      </Card>
       </section>
       {editing && (
         <Modal title={`Edit ${editing.name}`} onClose={() => setEditing(null)}>
