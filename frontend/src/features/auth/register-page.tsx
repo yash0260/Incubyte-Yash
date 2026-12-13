@@ -14,7 +14,10 @@ const schema = z.object({
 });
 type Fields = z.infer<typeof schema>;
 export function RegisterPage(): React.ReactElement {
-  const form = useForm<Fields>({ resolver: zodResolver(schema) });
+  const form = useForm<Fields>({
+    resolver: zodResolver(schema),
+    mode: "onBlur",
+  });
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const password = form.watch("password", "");
@@ -49,17 +52,39 @@ export function RegisterPage(): React.ReactElement {
         >
           <label>
             Name
-            <Input autoFocus {...form.register("name")} />
+            <Input
+              autoFocus
+              aria-invalid={Boolean(form.formState.errors.name)}
+              aria-describedby={form.formState.errors.name ? "name-error" : undefined}
+              {...form.register("name")}
+            />
           </label>
+          {form.formState.errors.name && (
+            <p id="name-error" className="text-sm text-red-700">
+              {form.formState.errors.name.message}
+            </p>
+          )}
           <label>
             Email
-            <Input type="email" {...form.register("email")} />
+            <Input
+              type="email"
+              aria-invalid={Boolean(form.formState.errors.email)}
+              aria-describedby={form.formState.errors.email ? "email-error" : undefined}
+              {...form.register("email")}
+            />
           </label>
+          {form.formState.errors.email && (
+            <p id="email-error" className="text-sm text-red-700">
+              {form.formState.errors.email.message}
+            </p>
+          )}
           <label>
             Password
             <div className="relative">
               <Input
                 type={showPassword ? "text" : "password"}
+                aria-invalid={Boolean(form.formState.errors.password)}
+                aria-describedby={form.formState.errors.password ? "password-error" : undefined}
                 {...form.register("password")}
               />
               <button
@@ -73,6 +98,11 @@ export function RegisterPage(): React.ReactElement {
               </button>
             </div>
           </label>
+          {form.formState.errors.password && (
+            <p id="password-error" className="text-sm text-red-700">
+              {form.formState.errors.password.message}
+            </p>
+          )}
           <div className="space-y-2" aria-live="polite">
             <div className="h-1.5 overflow-hidden rounded-full bg-ink/10">
               <div
