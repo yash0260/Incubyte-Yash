@@ -19,7 +19,6 @@ export function sortEvents(events: Event[], sort: EventSort): Event[] {
     return +new Date(left.startsAt) - +new Date(right.startsAt);
   });
 }
-const categories: Category[] = ["CONCERT", "CONFERENCE", "SPORTS", "THEATRE"];
 function queryFrom(params: URLSearchParams): string {
   const query = new URLSearchParams();
   params.forEach((value, key) => {
@@ -116,19 +115,6 @@ export function EventsDashboard(): React.ReactElement {
             defaultValue={params.get("venue") ?? ""}
             onChange={(e) => set("venue", e.target.value)}
           />
-        </label>
-        <label>
-          Category
-          <select
-            aria-label="Category"
-            value={pending.get("category") ?? ""}
-            onChange={(e) => set("category", e.target.value)}
-          >
-            <option value="">All categories</option>
-            {categories.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
         </label>
         <label>
           From date
