@@ -1,4 +1,6 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { vi } from "vitest";
 
 import { BookingCard } from "./booking-card";
 
@@ -38,6 +40,23 @@ describe("BookingCard cancellation availability", () => {
     expect(
       screen.getByRole("button", { name: "Cancel booking" }),
     ).toBeEnabled();
+  });
+
+  it("asks for confirmation before cancelling and describes the released tickets", async () => {
+    const user = userEvent.setup();
+    const onCancel = vi.fn();
+    render(<BookingCard booking={booking} onCancel={onCancel} />);
+
+    await user.click(screen.getByRole("button", { name: "Cancel booking" }));
+
+    expect(screen.getByRole("dialog")).toHaveTextContent("Cancel this booking?");
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "2 tickets will be released back to the event",
+    );
+    expect(onCancel).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Yes, cancel" }));
+    expect(onCancel).toHaveBeenCalledOnce();
   });
 
   it("hides cancellation for cancelled or started bookings", () => {
