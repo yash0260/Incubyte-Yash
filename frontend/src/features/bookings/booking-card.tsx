@@ -66,7 +66,7 @@ export function BookingCard({
             type="button"
             onClick={() => setConfirming(true)}
             aria-label="Cancel booking"
-            className="self-start border border-red-700 bg-transparent text-red-700 hover:bg-red-50"
+            className="self-start border border-red-700 !bg-transparent !text-red-700 hover:!bg-red-50"
           >
             Cancel booking
           </Button>
