@@ -49,7 +49,9 @@ describe("BookingCard cancellation availability", () => {
 
     await user.click(screen.getByRole("button", { name: "Cancel booking" }));
 
-    expect(screen.getByRole("dialog")).toHaveTextContent("Cancel this booking?");
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "Cancel this booking?",
+    );
     expect(screen.getByRole("dialog")).toHaveTextContent(
       "2 tickets will be released back to the event",
     );

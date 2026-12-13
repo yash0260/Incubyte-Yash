@@ -19,7 +19,9 @@ describe("RegisterPage password guidance", () => {
     await user.click(screen.getByRole("button", { name: "Create account" }));
 
     expect(await screen.findByText("Enter your name.")).toBeInTheDocument();
-    expect(screen.getByText("Enter a valid email address.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Enter a valid email address."),
+    ).toBeInTheDocument();
     expect(
       screen.getByText("Password must contain at least 8 characters."),
     ).toBeInTheDocument();

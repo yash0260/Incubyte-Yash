@@ -4,14 +4,14 @@ This checklist is the implementation definition of done. It is a faithful, testa
 
 ## Product objective
 
-- [ ] Deliver a full-stack Event Ticket Booking System.
-- [ ] Demonstrate API development, database management, frontend implementation, testing, modern development workflows, and responsible AI-tool use.
+- [x] Deliver a full-stack Event Ticket Booking System.
+- [x] Demonstrate API development, database management, frontend implementation, testing, modern development workflows, and responsible AI-tool use.
 
 ## Backend API
 
 ### Platform and persistence
 
-- [ ] Build a robust RESTful backend API.
+- [x] Build a robust RESTful backend API.
 - [x] Use one approved backend technology: Node.js/TypeScript with Express or NestJS, Python with Django or FastAPI, or Ruby with Rails.
 - [x] Connect the application to a persistent database; an in-memory database alone is insufficient.
 
@@ -104,10 +104,10 @@ This checklist is the implementation definition of done. It is a faithful, testa
 ## AI use and repository provenance
 
 - [x] Add an AI co-author trailer to every commit for which an AI tool was used.
-- [ ] Include a detailed `My AI Usage` section in `README.md`.
-- [ ] Document every AI tool used.
-- [ ] Document how each AI tool was used.
-- [ ] Reflect on how AI affected the workflow.
+- [x] Include a detailed `My AI Usage` section in `README.md`.
+- [x] Document every AI tool used.
+- [x] Document how each AI tool was used.
+- [x] Reflect on how AI affected the workflow.
 - [ ] Be ready to discuss AI usage in detail during the interview.
 - [ ] Store the complete, unedited AI chat history for every assessment session in the root `prompts/` directory, in the tool's exported/saved format or as public share links.
 - [ ] If a tool cannot export/store history, store a complete copy of each conversation in `prompts/` named for that tool.
@@ -120,11 +120,11 @@ This checklist is the implementation definition of done. It is a faithful, testa
 ## Deliverables and submission
 
 - [ ] Provide a public Git repository link or a Git bundle link.
-- [ ] Include a comprehensive `README.md` with a clear project explanation.
-- [ ] Include detailed local setup and run instructions for both backend and frontend in the README.
-- [ ] Include screenshots of the final application in the README.
-- [ ] Include the mandatory `My AI Usage` section in the README.
-- [ ] Provide a test report showing test-suite results.
+- [x] Include a comprehensive `README.md` with a clear project explanation.
+- [x] Include detailed local setup and run instructions for both backend and frontend in the README.
+- [x] Include screenshots of the final application in the README.
+- [x] Include the mandatory `My AI Usage` section in the README.
+- [x] Provide a test report showing test-suite results.
 - [ ] Optionally provide a link to a deployed live application (for brownie points).
 - [ ] If submitting a bundle, commit all work before creating it.
 - [ ] If submitting a bundle, create it from the project root with `git bundle create <your-full-name>.bundle --all`.
@@ -132,4 +132,4 @@ This checklist is the implementation definition of done. It is a faithful, testa
 
 ## Assessment-driven implementation decisions to track
 
-- [ ] Record any future user-provided decision that conflicts with this assessment in the README's `Assumptions` section; follow the assessment requirement in that case.
+- [x] Record any future user-provided decision that conflicts with this assessment in the README's `Assumptions` section; follow the assessment requirement in that case.

@@ -37,11 +37,19 @@ Backend: `NODE_ENV`, `PORT`, `MONGODB_URI`, `TEST_MONGODB_URI`, `JWT_SECRET`, `S
 
 ## Testing
 
-Run `npm test` in `backend` or `frontend`; backend coverage is `npm run test:coverage`, frontend coverage is `npm run test:coverage`, and browser checks are `npm run test:e2e` after starting both apps. The latest generated results are recorded in [docs/test-report.md](docs/test-report.md).
+Run `npm test` in `backend` or `frontend`; backend coverage is `npm run test:coverage`, frontend coverage is `npm run test:coverage`, and browser checks are `npm run test:e2e`. Playwright starts the Vite frontend automatically; start Docker and the backend first for authenticated end-to-end journeys. The latest generated results are recorded in [docs/test-report.md](docs/test-report.md).
 
 ## Screenshots
 
-Playwright captures live UI evidence in `docs/screenshots/`; screenshots are linked here once browser capture has completed.
+Playwright captures live UI evidence in `docs/screenshots/`.
+
+| Sign in | Create account |
+| --- | --- |
+| ![Seatwise sign-in desktop](docs/screenshots/login-desktop.png) | ![Seatwise registration desktop](docs/screenshots/register-desktop.png) |
+
+| Sign in at 360px | Create account at 360px |
+| --- | --- |
+| ![Seatwise sign-in mobile](docs/screenshots/login-mobile.png) | ![Seatwise registration mobile](docs/screenshots/register-mobile.png) |
 
 ## Deployment notes
 

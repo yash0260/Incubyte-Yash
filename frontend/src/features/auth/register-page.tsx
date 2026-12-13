@@ -55,7 +55,9 @@ export function RegisterPage(): React.ReactElement {
             <Input
               autoFocus
               aria-invalid={Boolean(form.formState.errors.name)}
-              aria-describedby={form.formState.errors.name ? "name-error" : undefined}
+              aria-describedby={
+                form.formState.errors.name ? "name-error" : undefined
+              }
               {...form.register("name")}
             />
           </label>
@@ -69,7 +71,9 @@ export function RegisterPage(): React.ReactElement {
             <Input
               type="email"
               aria-invalid={Boolean(form.formState.errors.email)}
-              aria-describedby={form.formState.errors.email ? "email-error" : undefined}
+              aria-describedby={
+                form.formState.errors.email ? "email-error" : undefined
+              }
               {...form.register("email")}
             />
           </label>
@@ -84,7 +88,9 @@ export function RegisterPage(): React.ReactElement {
               <Input
                 type={showPassword ? "text" : "password"}
                 aria-invalid={Boolean(form.formState.errors.password)}
-                aria-describedby={form.formState.errors.password ? "password-error" : undefined}
+                aria-describedby={
+                  form.formState.errors.password ? "password-error" : undefined
+                }
                 {...form.register("password")}
               />
               <button
