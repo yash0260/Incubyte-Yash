@@ -125,15 +125,6 @@ export function EventsDashboard(): React.ReactElement {
           className="my-4 grid gap-3 rounded-2xl border border-ink/10 bg-sand/50 p-4 sm:grid-cols-3"
         >
           <label>
-            Event name
-            <Input
-              aria-label="Event name"
-              placeholder="Event name"
-              defaultValue={params.get("name") ?? ""}
-              onChange={(e) => set("name", e.target.value)}
-            />
-          </label>
-          <label>
             Venue
             <Input
               aria-label="Venue"
