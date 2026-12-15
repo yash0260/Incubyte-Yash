@@ -8,6 +8,7 @@ import { EventModel } from '../../src/models/event.js';
 import { UserModel } from '../../src/models/user.js';
 
 const jwtSecret = 'a-very-long-test-secret';
+
 const bookingResponseSchema = z.object({
   id: z.string(),
   eventId: z.string(),
@@ -27,6 +28,7 @@ describe('POST /api/events/:id/book', () => {
       passwordHash: 'not-used-in-this-test',
       role: 'USER',
     });
+
     const event = await EventModel.create({
       eventCode: 'BOOK-CONFIRMED',
       name: 'Confirmed Booking Event',
@@ -36,6 +38,7 @@ describe('POST /api/events/:id/book', () => {
       ticketPricePaise: 12500,
       seatsAvailable: 10,
     });
+
     const token = jwt.sign({ role: 'USER' }, jwtSecret, {
       expiresIn: '1h',
       subject: user._id.toString(),
@@ -45,6 +48,7 @@ describe('POST /api/events/:id/book', () => {
       .post(`/api/events/${event._id.toString()}/book`)
       .set('Authorization', `Bearer ${token}`)
       .send({ tickets: 3 });
+
     const bookingResponse = bookingResponseSchema.parse(response.body);
 
     expect(response.status).toBe(201);
@@ -72,10 +76,53 @@ describe('POST /api/events/:id/book', () => {
     expect(booking.status).toBe('CONFIRMED');
     expect(booking.cancelledAt).toBeNull();
 
-    await EventModel.findByIdAndUpdate(event._id, { $set: { ticketPricePaise: 99999 } }).exec();
+    await EventModel.findByIdAndUpdate(event._id, {
+      $set: { ticketPricePaise: 99999 },
+    }).exec();
 
-    await expect(BookingModel.findById(booking._id).lean().exec()).resolves.toMatchObject({
+    await expect(
+      BookingModel.findById(booking._id).lean().exec(),
+    ).resolves.toMatchObject({
       totalPricePaise: 37500,
     });
+  });
+
+  it('rejects a booking for more than five tickets', async () => {
+    const user = await UserModel.create({
+      name: 'Ticket Limit User',
+      email: 'ticket-limit-user@example.com',
+      passwordHash: 'not-used-in-this-test',
+      role: 'USER',
+    });
+
+    const event = await EventModel.create({
+      eventCode: 'BOOK-LIMIT',
+      name: 'Ticket Limit Event',
+      venue: 'Test Venue',
+      category: 'SPORTS',
+      startsAt: new Date(Date.now() + 3_600_000),
+      ticketPricePaise: 12500,
+      seatsAvailable: 10,
+    });
+
+    const token = jwt.sign({ role: 'USER' }, jwtSecret, {
+      expiresIn: '1h',
+      subject: user._id.toString(),
+    });
+
+    const response = await request(createApp())
+      .post(`/api/events/${event._id.toString()}/book`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ tickets: 6 });
+
+    expect(response.status).toBe(400);
+
+    const unchangedEvent = await EventModel.findById(event._id).lean().exec();
+    expect(unchangedEvent?.seatsAvailable).toBe(10);
+
+    const bookingCount = await BookingModel.countDocuments({
+      event: event._id,
+    });
+    expect(bookingCount).toBe(0);
   });
 });
